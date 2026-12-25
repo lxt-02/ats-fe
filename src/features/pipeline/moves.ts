@@ -34,7 +34,12 @@ export function planMove(from: Stage, to: Stage, isHiringManager: boolean): Plan
   if (to === 'REJECTED') {
     return from === 'CV_SCREENING' || from === 'TECHNICAL_INTERVIEW'
       ? { action: { type: 'move', to } }
-      : { blocked: 'A candidate can be rejected during CV screening, the technical interview or the HM interview.' }
+      : {
+          blocked:
+            from === 'OFFERED'
+              ? 'To reject this candidate, withdraw the offer on the application page.'
+              : 'A candidate can be rejected during CV screening, the technical interview or the HM interview.',
+        }
   }
   if (to === 'OFFER_DECLINED') {
     return from === 'OFFERED' ? { action: { type: 'move', to } } : { blocked: 'This candidate has no offer yet.' }

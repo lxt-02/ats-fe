@@ -20,11 +20,13 @@ function sample(id: number, title: string, departmentId: number, status: JobStat
     location: 'Ho Chi Minh City, Vietnam',
     positionsCount: 2,
     hiredCount: 0,
+    reservedCount: 0,
     salaryMin: 25_000_000,
     salaryMax: 45_000_000,
     salaryCurrency: 'VND',
     description: '<h2>Responsibilities</h2><ul><li>Design and build product features with the team</li><li>Review code and keep quality high</li></ul><h2>Requirements</h2><ul><li>3+ years of relevant experience</li></ul>',
-    skills: skillIds.map((skillId) => skills[skillId - 1]),
+    skills: skillIds.map((skillId) => ({ ...skills[skillId - 1], level: 'REQUIRED' })),
+    minExperienceYears: null,
     hiringManagerId: 3,
     recruiterId: 2,
     deadline: daysFromNow(30).slice(0, 10),
@@ -66,11 +68,13 @@ export const findJob = (id: unknown) => visibleJobs().find((job) => job.id === N
 const complete = (job: Job) => !!job.department && !!job.description && job.skills.length > 0 && job.hiringManagerId !== null
 
 function fromPayload(payload: JobPayload) {
-  const { departmentId, skillIds, recruiterId: _recruiter, version: _version, ...fields } = payload
+  const { departmentId, skillIds, preferredSkillIds, recruiterId: _recruiter, version: _version, ...fields } = payload
   return {
     ...fields,
     department: departments.find((item) => item.id === departmentId) ?? null,
-    skills: skills.filter((item) => skillIds.includes(item.id)),
+    skills: skills
+      .filter((item) => skillIds.includes(item.id))
+      .map((item) => ({ ...item, level: preferredSkillIds.includes(item.id) ? ('PREFERRED' as const) : ('REQUIRED' as const) })),
   }
 }
 

@@ -12,6 +12,7 @@ const NAVIGATION: { to: string; label: string; roles: Role[] }[] = [
   { to: '/jobs', label: 'Job Management', roles: ['ADMIN', 'RECRUITER', 'HIRING_MANAGER'] },
   { to: '/candidates', label: 'Candidates', roles: ['ADMIN', 'RECRUITER'] },
   { to: '/pipeline', label: 'Pipeline', roles: ['ADMIN', 'RECRUITER', 'HIRING_MANAGER'] },
+  { to: '/offer-approvals', label: 'Offer approvals', roles: ['HIRING_MANAGER'] },
 ]
 
 /** Frame of the internal portal. The backend checks every permission again; this only hides what cannot work. */

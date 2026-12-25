@@ -30,9 +30,9 @@ export function completeGoogleSignIn(search: string): Promise<SessionUser> {
   return login
 }
 
-/** Only answered by the mock server (npm run dev:mock). */
-export async function signInToDemo(role: Role): Promise<SessionUser> {
-  return startSession(await request<LoginResponse>('/mock/login', { method: 'POST', body: { role }, anonymous: true }))
+/** Only answered by the mock server (npm run dev:mock) and by dev/local-login.ts (npm run dev:local). */
+export async function signInAs(role: Role): Promise<SessionUser> {
+  return startSession(await request<LoginResponse>('/local/login', { method: 'POST', body: { role }, anonymous: true }))
 }
 
 function startSession({ user, tokens }: LoginResponse) {

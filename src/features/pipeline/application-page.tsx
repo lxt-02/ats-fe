@@ -12,6 +12,7 @@ import { saveFile } from '@/lib/save-file'
 import { useSessionUser } from '@/lib/session'
 import { sourceLabel } from '@/lib/sources'
 import { cn } from '@/lib/utils'
+import { OffersPanel } from '@/features/offers/offers-panel'
 import { useApplication, useInterviews } from './api'
 import { InterviewsPanel } from './interviews-panel'
 import type { StageAction } from './moves'
@@ -99,6 +100,7 @@ function ApplicationView({ application }: { application: ApplicationDetail }) {
             )}
           </Panel>
           <InterviewsPanel interviews={interviews.data} error={interviews.error} canManage={canManage} />
+          <OffersPanel application={application} />
           <NotesPanel application={application} />
         </div>
         <Panel title="Pipeline timeline">
@@ -176,7 +178,7 @@ function NextSteps({ application, interviews, canManage, onAction }: NextStepsPr
     }
   }
   for (const to of allowedMoves) {
-    if (to !== 'REJECTED') steps.push({ label: `Move to ${STAGES[to]}`, action: { type: 'move', to }, look: to === 'OFFER_DECLINED' ? 'outline' : undefined })
+    if (to !== 'REJECTED') steps.push({ label: `Move to ${STAGES[to]}`, action: { type: 'move', to }, look: to === 'HIRED' || to === 'OFFER_DECLINED' ? 'outline' : undefined })
   }
   if (application.canDecide) steps.push({ label: 'Approve & assign', action: { type: 'approve' }, look: 'success' })
   if (application.canTransfer) steps.push({ label: 'Transfer to another job', action: { type: 'transfer' }, look: 'outline' })

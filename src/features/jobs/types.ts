@@ -41,11 +41,14 @@ export interface Job {
   location: string | null
   positionsCount: number
   hiredCount: number
+  /** Openings held by offers that were sent. */
+  reservedCount: number
   salaryMin: number | null
   salaryMax: number | null
   salaryCurrency: Currency | null
   description: string | null
-  skills: { id: number; name: string }[]
+  skills: { id: number; name: string; level: 'REQUIRED' | 'PREFERRED' }[]
+  minExperienceYears: number | null
   hiringManagerId: number | null
   recruiterId: number
   deadline: string | null
@@ -76,6 +79,8 @@ export interface JobPayload {
   salaryCurrency: Currency
   description: string | null
   skillIds: number[]
+  preferredSkillIds: number[]
+  minExperienceYears: number | null
   hiringManagerId: number | null
   deadline: string | null
   priority: Priority

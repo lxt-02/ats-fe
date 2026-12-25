@@ -33,7 +33,7 @@ export function useInterviewTemplates(enabled: boolean) {
 }
 
 /** One write to the pipeline; boards, applications, candidates and job counts are read again afterwards. */
-function usePipelineMutation<V, R>(mutationFn: (variables: V) => Promise<R>) {
+export function usePipelineMutation<V, R>(mutationFn: (variables: V) => Promise<R>) {
   const client = useQueryClient()
   return useMutation({
     mutationFn,

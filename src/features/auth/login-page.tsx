@@ -4,14 +4,15 @@ import { Button } from '@/components/ui/button'
 import { errorMessage } from '@/lib/api'
 import { humanize } from '@/lib/format'
 import { useSessionUser, type Role } from '@/lib/session'
-import { signInToDemo, startGoogleSignIn } from './api'
+import { signInAs, startGoogleSignIn } from './api'
 
+const { VITE_USE_MOCKS, VITE_LOCAL_LOGIN } = import.meta.env
 const DEMO_ROLES: Role[] = ['RECRUITER', 'HIRING_MANAGER', 'ADMIN']
 
 export function LoginPage() {
   const user = useSessionUser()
   const location = useLocation()
-  const demo = useMutation({ mutationFn: signInToDemo })
+  const demo = useMutation({ mutationFn: signInAs })
   if (user) return <Navigate to={(location.state as { from?: string } | null)?.from ?? '/'} replace />
 
   return (
@@ -32,10 +33,10 @@ export function LoginPage() {
             <h1 className="text-2xl font-semibold">Sign in</h1>
             <p className="text-sm text-muted-foreground">Use your company Google account.</p>
           </div>
-          {import.meta.env.VITE_USE_MOCKS ? (
+          {VITE_USE_MOCKS || VITE_LOCAL_LOGIN ? (
             <div className="grid gap-2">
               <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
-                Demo mode: sample data, no backend. Choose a role.
+                {VITE_USE_MOCKS ? 'Demo mode: sample data, no backend. Choose a role.' : 'Local test: real backend on this machine. Choose a role.'}
               </p>
               {DEMO_ROLES.map((role) => (
                 <Button key={role} variant="outline" disabled={demo.isPending} onClick={() => demo.mutate(role)}>

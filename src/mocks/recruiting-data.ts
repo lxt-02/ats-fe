@@ -1,6 +1,6 @@
 import type { Candidate } from '@/features/candidates/api'
 import { STAGES, type ApplicationDetail, type Interview, type Stage } from '@/features/pipeline/types'
-import { users } from './identity'
+import { currentUser, users } from './identity'
 import { daysFromNow, skills } from './jobs'
 
 /** Sample candidates, applications and interviews. What the API derives on reading is not stored. */
@@ -29,6 +29,7 @@ export function addCandidate(id: number, fullName: string, email: string, phone:
     duplicate: false,
     duplicateOfId: null,
     skills: skillIds.map((skillId) => skills[skillId - 1]),
+    experienceYears: 4,
     cvs: [
       {
         id,
@@ -44,6 +45,14 @@ export function addCandidate(id: number, fullName: string, email: string, phone:
   }
   candidates.push(candidate)
   return candidate
+}
+
+export function moveTo(application: StoredApplication, to: Stage, note: string | null = null) {
+  application.transitions = [
+    ...application.transitions,
+    { fromStatus: application.status, toStatus: to, note, movedBy: String(currentUser.id), movedAt: now() },
+  ]
+  application.status = to
 }
 
 const stages = Object.keys(STAGES) as Stage[]

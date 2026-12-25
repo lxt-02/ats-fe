@@ -30,7 +30,7 @@ export const page = <T,>(items: T[], number = 1, size = 100) => ({
 const tokens = () => ({ tokenType: 'Bearer', accessToken: 'mock-access', expiresInSeconds: 900, refreshToken: `mock:${currentUser.role}`, refreshExpiresInSeconds: 604800 })
 
 export const identityHandlers: HttpHandler[] = [
-  http.post(`${API}/mock/login`, async ({ request }) => {
+  http.post(`${API}/local/login`, async ({ request }) => {
     const { role } = (await request.json()) as { role: Role }
     actAs(role)
     return ok({ user: currentUser, tokens: tokens(), newUser: false })

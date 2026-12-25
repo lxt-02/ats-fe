@@ -16,6 +16,8 @@ const fields = z.object({
   salaryCurrency: z.enum(CURRENCIES),
   description: z.string().max(50_000, 'At most 50,000 characters including formatting'),
   skillIds: z.array(z.string()),
+  preferredSkillIds: z.array(z.string()),
+  minExperienceYears: z.string().regex(/^([0-9]|[12][0-9]|30)?$/, 'Enter a whole number between 0 and 30'),
   hiringManagerId: z.string(),
   recruiterId: z.string(),
   deadline: z.string(),
@@ -39,6 +41,7 @@ export function jobFormSchema({ complete, needsRecruiter }: SchemaOptions) {
       fail('salaryMax', 'Must be greater than or equal to the minimum salary')
     }
     if (values.deadline && values.deadline < businessToday()) fail('deadline', 'Must be today or later')
+    if (values.preferredSkillIds.some((id) => values.skillIds.includes(id))) fail('preferredSkillIds', 'A skill is either required or preferred, not both')
     if (needsRecruiter && !values.recruiterId) fail('recruiterId', 'Choose the recruiter in charge')
     if (complete) {
       if (!values.departmentId) fail('departmentId', 'Department is required')
@@ -48,6 +51,8 @@ export function jobFormSchema({ complete, needsRecruiter }: SchemaOptions) {
     }
   })
 }
+
+const skillIds = (job: Job | null, level: Job['skills'][number]['level']) => (job?.skills ?? []).filter((skill) => skill.level === level).map((skill) => String(skill.id))
 
 export function toFormValues(job: Job | null): JobFormValues {
   return {
@@ -60,7 +65,9 @@ export function toFormValues(job: Job | null): JobFormValues {
     salaryMax: job?.salaryMax?.toString() ?? '',
     salaryCurrency: job?.salaryCurrency ?? 'VND',
     description: job?.description ?? '',
-    skillIds: job?.skills.map((skill) => String(skill.id)) ?? [],
+    skillIds: skillIds(job, 'REQUIRED'),
+    preferredSkillIds: skillIds(job, 'PREFERRED'),
+    minExperienceYears: job?.minExperienceYears?.toString() ?? '',
     hiringManagerId: job?.hiringManagerId?.toString() ?? '',
     recruiterId: job?.recruiterId.toString() ?? '',
     deadline: job?.deadline ?? '',
@@ -86,7 +93,10 @@ export function toPayload(values: JobFormValues, opened: Job | null, isAdmin: bo
     salaryMax: numberOrNull(values.salaryMax),
     salaryCurrency: values.salaryCurrency,
     description: values.description || null,
-    skillIds: values.skillIds.map(Number),
+    // Every skill of the job; the backend counts those not listed as preferred as required.
+    skillIds: [...values.skillIds, ...values.preferredSkillIds].map(Number),
+    preferredSkillIds: values.preferredSkillIds.map(Number),
+    minExperienceYears: numberOrNull(values.minExperienceYears),
     hiringManagerId: numberOrNull(values.hiringManagerId),
     deadline: values.deadline || null,
     priority: values.priority,

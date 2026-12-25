@@ -22,7 +22,7 @@ async function saveElsewhere(id: number, title: string) {
   const job = await getJob(id)
   await request<Job>(`/jobs/${id}`, {
     method: 'PUT',
-    body: { ...job, title, departmentId: job.department?.id, skillIds: job.skills.map((skill) => skill.id) },
+    body: { ...job, title, departmentId: job.department?.id, skillIds: job.skills.map((skill) => skill.id), preferredSkillIds: [] },
   })
 }
 

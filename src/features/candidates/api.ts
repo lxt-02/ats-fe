@@ -34,6 +34,7 @@ export interface Candidate {
   duplicate: boolean
   duplicateOfId: number | null
   skills: { id: number; name: string }[]
+  experienceYears: number | null
   cvs: Cv[]
   applications: { id: number; code: string; jobId: number; jobTitle: string; status: Stage; appliedAt: string }[]
 }
@@ -87,6 +88,7 @@ interface ProfileUpdate {
   email: string | null
   phone: string | null
   skillIds: number[]
+  experienceYears: number | null
 }
 
 export const useUpdateCandidate = () =>

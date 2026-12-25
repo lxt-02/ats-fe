@@ -19,6 +19,7 @@ const schema = z.object({
     .trim()
     .regex(/^(\+?[0-9][0-9 .-]{7,18}[0-9])?$/, 'Please enter a valid phone number.'),
   skillIds: z.array(z.string()),
+  experienceYears: z.string().regex(/^([1-5]?\d(\.\d)?|60(\.0)?)?$/, 'Enter a number between 0 and 60, with at most one decimal'),
 })
 type ProfileValues = z.infer<typeof schema>
 
@@ -32,6 +33,7 @@ export function ProfileForm({ candidate, onDone }: { candidate: Candidate; onDon
       email: candidate.email ?? '',
       phone: candidate.phone ?? '',
       skillIds: candidate.skills.map((skill) => String(skill.id)),
+      experienceYears: candidate.experienceYears?.toString() ?? '',
     },
   })
   const { errors } = formState
@@ -43,6 +45,7 @@ export function ProfileForm({ candidate, onDone }: { candidate: Candidate; onDon
         email: values.email || null,
         phone: values.phone || null,
         skillIds: values.skillIds.map(Number),
+        experienceYears: values.experienceYears === '' ? null : Number(values.experienceYears),
       },
       {
         onSuccess: () => {
@@ -83,6 +86,9 @@ export function ProfileForm({ candidate, onDone }: { candidate: Candidate; onDon
             </Field>
           )}
         />
+        <Field label="Years of experience" hint="Read from the CV; used for the match score." error={errors.experienceYears?.message}>
+          {(field) => <Input {...field} {...register('experienceYears')} inputMode="decimal" />}
+        </Field>
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={onDone}>
             Cancel

@@ -3,7 +3,8 @@ import { planMove } from '@/features/pipeline/moves'
 import { STAGES, type ApplicationDetail, type Interview, type Note, type ScheduleRequest, type Stage } from '@/features/pipeline/types'
 import { API, currentUser, fail, ok, page, users } from './identity'
 import { departments, findJob, putJob } from './jobs'
-import { addApplication, applications, candidates, interviews, newId, now, type StoredApplication } from './recruiting-data'
+import { answerSentOffer } from './offers'
+import { addApplication, applications, candidates, interviews, moveTo, newId, now, type StoredApplication } from './recruiting-data'
 
 /** In-memory stand-in for the pipeline and interview modules of core-service, with their main rules. */
 
@@ -49,14 +50,6 @@ function detail(application: StoredApplication): ApplicationDetail {
   }
 }
 
-function moveTo(application: StoredApplication, to: Stage, note: string | null = null) {
-  application.transitions = [
-    ...application.transitions,
-    { fromStatus: application.status, toStatus: to, note, movedBy: String(currentUser.id), movedAt: now() },
-  ]
-  application.status = to
-}
-
 export const pipelineHandlers: HttpHandler[] = [
   http.get(`${API}/pipeline/board`, ({ request }) => {
     const job = findJob(new URL(request.url).searchParams.get('jobId'))
@@ -95,9 +88,11 @@ export const pipelineHandlers: HttpHandler[] = [
     if (toStatus === 'HIRED') {
       const job = findJob(application.jobId)!
       if (job.hiredCount >= job.positionsCount) return refuse('JOB_R9', `All ${job.positionsCount} openings of this job are filled.`)
+      if (!answerSentOffer(application.id, true)) return refuse('OFFER_R10', 'There is no sent and valid offer to accept. Only Offer Declined can be recorded.')
       const hiredCount = job.hiredCount + 1
-      putJob(job, { hiredCount, ...(hiredCount === job.positionsCount && { status: 'CLOSED', closedAt: now() }) })
+      putJob(findJob(job.id)!, { hiredCount, ...(hiredCount === job.positionsCount && { status: 'CLOSED', closedAt: now() }) })
     }
+    if (toStatus === 'OFFER_DECLINED') answerSentOffer(application.id, false)
     moveTo(application, toStatus, note)
     return ok(detail(application))
   }),

@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft, Lock } from 'lucide-react'
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { Controller, useForm, type Resolver } from 'react-hook-form'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
@@ -88,6 +88,11 @@ function JobForm({ job, onReload }: { job: Job | null; onReload: () => unknown }
   const currentManager = useUser(job?.hiringManagerId ?? null)
   const recruiter = useUser(needsRecruiter ? null : (job?.recruiterId ?? user?.id ?? null))
   const listError = departments.error ?? skills.error ?? managers.error ?? recruiters.error
+
+  const skillOptions = (job?.skills ?? []).reduce(
+    (options, skill) => withCurrent(options, { value: String(skill.id), label: skill.name }),
+    named(skills.data),
+  )
 
   const save = useSaveJob()
   const action = useJobAction()
@@ -239,23 +244,22 @@ function JobForm({ job, onReload }: { job: Job | null; onReload: () => unknown }
           name="skillIds"
           render={({ field }) => (
             <Field label="Required skills" required error={errors.skillIds?.message} className="sm:col-span-2">
-              {(props) => (
-                <MultiCombobox
-                  {...props}
-                  values={field.value}
-                  onValuesChange={field.onChange}
-                  options={(job?.skills ?? []).reduce(
-                    (options, skill) => withCurrent(options, { value: String(skill.id), label: skill.name }),
-                    named(skills.data),
-                  )}
-                  placeholder="Add skills"
-                  searchPlaceholder="Search skills..."
-                  emptyText="No matching skill."
-                />
-              )}
+              {(props) => <SkillPicker {...props} options={skillOptions} values={field.value} onValuesChange={field.onChange} />}
             </Field>
           )}
         />
+        <Controller
+          control={control}
+          name="preferredSkillIds"
+          render={({ field }) => (
+            <Field label="Preferred skills" hint="Raise the match score, but are not needed." error={errors.preferredSkillIds?.message} className="sm:col-span-2">
+              {(props) => <SkillPicker {...props} options={skillOptions} values={field.value} onValuesChange={field.onChange} />}
+            </Field>
+          )}
+        />
+        <Field label="Minimum years of experience" error={errors.minExperienceYears?.message}>
+          {(field) => <Input {...field} {...register('minExperienceYears')} type="number" min={0} max={30} />}
+        </Field>
       </Section>
 
       <Section title="Hiring team">
@@ -360,6 +364,12 @@ function JobForm({ job, onReload }: { job: Job | null; onReload: () => unknown }
     </form>
   )
 }
+
+type SkillPickerProps = Omit<ComponentProps<typeof MultiCombobox>, 'placeholder' | 'searchPlaceholder' | 'emptyText'>
+
+const SkillPicker = (props: SkillPickerProps) => (
+  <MultiCombobox {...props} placeholder="Add skills" searchPlaceholder="Search skills..." emptyText="No matching skill." />
+)
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
