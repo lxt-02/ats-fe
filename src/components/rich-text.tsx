@@ -82,17 +82,17 @@ function Toolbar({ editor }: { editor: Editor }) {
   })
   const run = () => editor.chain().focus()
   const tools: [string, LucideIcon, boolean, () => void][] = [
-    ['Bold', Bold, active.bold, () => run().toggleBold().run()],
-    ['Italic', Italic, active.italic, () => run().toggleItalic().run()],
-    ['Underline', Underline, active.underline, () => run().toggleUnderline().run()],
-    ['Heading 1', Heading1, active.h1, () => run().toggleHeading({ level: 1 }).run()],
-    ['Heading 2', Heading2, active.h2, () => run().toggleHeading({ level: 2 }).run()],
-    ['Bullet list', List, active.bullets, () => run().toggleBulletList().run()],
-    ['Numbered list', ListOrdered, active.numbers, () => run().toggleOrderedList().run()],
-    ['Link', Link, active.link, () => setLinkOpen(true)],
+    ['In đậm', Bold, active.bold, () => run().toggleBold().run()],
+    ['In nghiêng', Italic, active.italic, () => run().toggleItalic().run()],
+    ['Gạch chân', Underline, active.underline, () => run().toggleUnderline().run()],
+    ['Tiêu đề lớn', Heading1, active.h1, () => run().toggleHeading({ level: 1 }).run()],
+    ['Tiêu đề nhỏ', Heading2, active.h2, () => run().toggleHeading({ level: 2 }).run()],
+    ['Danh sách chấm', List, active.bullets, () => run().toggleBulletList().run()],
+    ['Danh sách số', ListOrdered, active.numbers, () => run().toggleOrderedList().run()],
+    ['Liên kết', Link, active.link, () => setLinkOpen(true)],
   ]
   return (
-    <div role="toolbar" aria-label="Text formatting" className="flex flex-wrap gap-0.5 border-b bg-muted/60 p-1">
+    <div role="toolbar" aria-label="Định dạng chữ" className="flex flex-wrap gap-0.5 border-b bg-muted/60 p-1">
       {tools.map(([label, Icon, pressed, action]) => (
         <button
           key={label}
@@ -124,7 +124,7 @@ function LinkDialog({ editor, onClose }: { editor: Editor; onClose: () => void }
     }
     // The backend keeps http, https and mailto links only.
     const href = /^(https?:\/\/|mailto:)/i.test(typed) ? typed : `https://${typed}`
-    if (/\s/.test(href) || !URL.canParse(href)) return setError('Enter a valid web address or mailto: link.')
+    if (/\s/.test(href) || !URL.canParse(href)) return setError('Nhập một địa chỉ web hoặc link mailto: hợp lệ.')
     if (editor.state.selection.empty && !editor.isActive('link')) {
       editor.chain().focus().insertContent({ type: 'text', text: typed, marks: [{ type: 'link', attrs: { href } }] }).run()
     } else {
@@ -137,17 +137,17 @@ function LinkDialog({ editor, onClose }: { editor: Editor; onClose: () => void }
     <Dialog
       open
       onOpenChange={(open) => !open && onClose()}
-      title="Link"
+      title="Liên kết"
       footer={
         <>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            Hủy
           </Button>
-          <Button onClick={apply}>Apply</Button>
+          <Button onClick={apply}>Áp dụng</Button>
         </>
       }
     >
-      <Field label="Address" hint="Leave empty to remove the link." error={error}>
+      <Field label="Địa chỉ" hint="Để trống để bỏ liên kết." error={error}>
         {(control) => (
           <Input
             {...control}

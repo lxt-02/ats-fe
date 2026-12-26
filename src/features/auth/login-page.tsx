@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { Link, Navigate, useLocation } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { errorMessage } from '@/lib/api'
-import { humanize } from '@/lib/format'
+import { humanize } from '@/lib/labels'
 import { useSessionExpired, useSessionUser, type Role } from '@/lib/session'
 import { signInAs, startCorporateSignIn, startSignIn, useCorporateSignIns, type CorporateProvider } from './api'
 import { GoogleMark } from './google-mark'
@@ -24,9 +24,9 @@ export function LoginPage() {
       <section className="hidden flex-col justify-between bg-linear-to-br from-[#4338ca] to-[#6d28d9] p-12 text-white lg:flex">
         <Logo />
         <p className="max-w-md text-4xl leading-tight font-semibold text-balance">
-          Every job, candidate and interview in one place.
+          Tin tuyển dụng, ứng viên và phỏng vấn ở cùng một nơi.
         </p>
-        <p className="text-sm text-white/80">Applicant Tracking System</p>
+        <p className="text-sm text-white/80">Hệ thống quản lý tuyển dụng</p>
       </section>
       <section className="grid place-items-center p-6">
         <div className="grid w-full max-w-sm gap-6">
@@ -34,18 +34,18 @@ export function LoginPage() {
             <Logo />
           </div>
           <div className="grid gap-1.5">
-            <h1 className="text-2xl font-semibold">Sign in</h1>
-            <p className="text-sm text-muted-foreground">Use your company account.</p>
+            <h1 className="text-2xl font-semibold">Đăng nhập</h1>
+            <p className="text-sm text-muted-foreground">Dùng tài khoản công ty của bạn.</p>
           </div>
           {expired && (
             <p role="status" className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
-              Your session has ended. Please sign in again.
+              Phiên làm việc đã kết thúc. Mời bạn đăng nhập lại.
             </p>
           )}
           {(VITE_USE_MOCKS || VITE_LOCAL_LOGIN) && (
             <div className="grid gap-2">
               <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
-                {VITE_USE_MOCKS ? 'Demo mode: sample data, no backend. Choose a role.' : 'Local test: real backend on this machine. Choose a role.'}
+                {VITE_USE_MOCKS ? 'Chế độ xem thử: dữ liệu mẫu, không có backend. Hãy chọn vai trò.' : 'Chạy thử trên máy: backend thật. Hãy chọn vai trò.'}
               </p>
               {DEMO_ROLES.map((role) => (
                 <Button key={role} variant="outline" disabled={demo.isPending} onClick={() => demo.mutate(role)}>
@@ -57,9 +57,9 @@ export function LoginPage() {
           )}
           <CorporateSignIn returnTo={from} fallback={!VITE_USE_MOCKS && !VITE_LOCAL_LOGIN} />
           <p className="text-sm text-muted-foreground">
-            Applied for a job?{' '}
+            Bạn là ứng viên?{' '}
             <Link to="/sign-in" className="text-primary hover:underline">
-              Candidates sign in here
+              Đăng nhập tại đây
             </Link>
           </p>
         </div>
@@ -77,7 +77,7 @@ function CorporateSignIn({ returnTo, fallback }: { returnTo?: string; fallback: 
       fallback && (
         <Button variant="outline" onClick={() => startSignIn('google')}>
           <GoogleMark />
-          Continue with Google
+          Tiếp tục với Google
         </Button>
       )
     )
@@ -86,7 +86,7 @@ function CorporateSignIn({ returnTo, fallback }: { returnTo?: string; fallback: 
     <div className="grid gap-2">
       {options.map(({ id, provider }) => (
         <Button key={id} onClick={() => startCorporateSignIn(id, returnTo)}>
-          Login with Corporate ID{options.length > 1 && ` (${PROVIDERS[provider]})`}
+          Đăng nhập bằng tài khoản công ty{options.length > 1 && ` (${PROVIDERS[provider]})`}
         </Button>
       ))}
     </div>

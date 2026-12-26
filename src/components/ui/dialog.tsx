@@ -33,7 +33,7 @@ export function Dialog({ open, onOpenChange, title, description, icon, children,
           {children}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">{footer}</div>
           <DialogPrimitive.Close
-            aria-label="Close"
+            aria-label="Đóng"
             className="absolute top-4 right-4 rounded-full p-2 text-muted-foreground outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             <X className="size-4" />

@@ -20,19 +20,19 @@ export function InterviewTemplatesPage() {
   const update = useUpdateTemplate()
   return (
     <>
-      <PageHeader title="Interview Notes" description="The Excel file interviewers fill in. Imported results are checked against it; new interviews use the newest active one.">
+      <PageHeader title="Phiếu phỏng vấn" description="File Excel người phỏng vấn điền. Kết quả nhập vào được đối chiếu với mẫu này; phỏng vấn mới dùng mẫu đang bật mới nhất.">
         <Button onClick={() => setUploading(true)}>
-          <Plus /> Upload template
+          <Plus /> Tải mẫu lên
         </Button>
       </PageHeader>
       <DataTable
         query={useTemplateList()}
         rowKey={(item) => item.id}
-        noun="templates"
-        empty={{ title: 'No templates yet.', text: 'Technical interviews need one.', icon: FileSpreadsheet }}
+        noun="mẫu"
+        empty={{ title: 'Chưa có mẫu nào.', text: 'Phỏng vấn kỹ thuật cần có một mẫu.', icon: FileSpreadsheet }}
         columns={[
           {
-            header: 'Name',
+            header: 'Tên',
             cell: (item) => (
               <>
                 <p className="font-medium">{item.name}</p>
@@ -42,12 +42,12 @@ export function InterviewTemplatesPage() {
               </>
             ),
           },
-          { header: 'Added', cell: (item) => formatDate(item.createdAt) },
+          { header: 'Ngày thêm', cell: (item) => formatDate(item.createdAt) },
           {
-            header: 'Active',
+            header: 'Đang dùng',
             cell: (item) => (
               <Switch
-                aria-label={`${item.name} is active`}
+                aria-label={`${item.name} đang dùng`}
                 checked={item.active}
                 disabled={update.isPending}
                 onCheckedChange={(active) => update.mutate({ id: item.id, name: item.name, active }, { onError: toastError })}
@@ -58,7 +58,7 @@ export function InterviewTemplatesPage() {
             header: 'File',
             right: true,
             cell: (item) => (
-              <Button size="icon" variant="ghost" aria-label={`Download ${item.name}`} onClick={() => saveFile(`/interview-templates/${item.id}/file`, item.fileName)}>
+              <Button size="icon" variant="ghost" aria-label={`Tải ${item.name}`} onClick={() => saveFile(`/interview-templates/${item.id}/file`, item.fileName)}>
                 <Download />
               </Button>
             ),
@@ -76,9 +76,9 @@ function UploadDialog({ onClose }: { onClose: () => void }) {
   const upload = useUploadTemplate()
   return (
     <FormDialog
-      title="Upload template"
-      description="It needs the labels Interviewer Name, Interview Date, Result, Evaluation Score and Comments."
-      submitLabel="Upload"
+      title="Tải mẫu lên"
+      description="File cần có các nhãn Interviewer Name, Interview Date, Result, Evaluation Score và Comments."
+      submitLabel="Tải lên"
       disabled={!file}
       pending={upload.isPending}
       error={upload.error}
@@ -88,17 +88,17 @@ function UploadDialog({ onClose }: { onClose: () => void }) {
           { file: file!, name: name.trim() },
           {
             onSuccess: () => {
-              toast.success('Template uploaded.')
+              toast.success('Đã tải mẫu lên.')
               onClose()
             },
           },
         )
       }
     >
-      <Field label="Name" hint="Leave empty to use the file name">
+      <Field label="Tên" hint="Để trống để lấy theo tên file">
         {(control) => <Input {...control} maxLength={255} value={name} onChange={(event) => setName(event.target.value)} />}
       </Field>
-      <FileDrop title="Drop the template here" hint="Excel (.xlsx), up to 5 MB" accept=".xlsx" onFiles={([picked]) => setFile(picked)} />
+      <FileDrop title="Kéo thả mẫu vào đây" hint="Excel (.xlsx), tối đa 5 MB" accept=".xlsx" onFiles={([picked]) => setFile(picked)} />
       {file && (
         <p className="flex items-center gap-3 text-sm">
           <FileTypeIcon name={file.name} /> <span className="truncate">{file.name}</span>

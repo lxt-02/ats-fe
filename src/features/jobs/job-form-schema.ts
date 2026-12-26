@@ -2,22 +2,22 @@ import { z } from 'zod'
 import { businessToday } from '@/lib/format'
 import { CURRENCIES, EMPLOYMENT_TYPES, PRIORITIES, type Job, type JobPayload } from './types'
 
-const money = z.string().regex(/^(\d{1,13}(\.\d{1,2})?)?$/, 'Enter a number with up to 2 decimal places')
+const money = z.string().regex(/^(\d{1,13}(\.\d{1,2})?)?$/, 'Nhập một số, tối đa 2 chữ số thập phân')
 
 /** Every control holds a string, so the form never switches between empty and numeric values. */
 const fields = z.object({
-  title: z.string().trim().min(1, 'Job title is required').max(200, 'At most 200 characters'),
+  title: z.string().trim().min(1, 'Hãy nhập tên công việc').max(200, 'Tối đa 200 ký tự'),
   departmentId: z.string(),
   employmentType: z.enum(EMPLOYMENT_TYPES),
-  location: z.string().max(200, 'At most 200 characters'),
-  positionsCount: z.string().regex(/^[1-9]\d?$/, 'Enter a number between 1 and 99'),
+  location: z.string().max(200, 'Tối đa 200 ký tự'),
+  positionsCount: z.string().regex(/^[1-9]\d?$/, 'Nhập một số từ 1 đến 99'),
   salaryMin: money,
   salaryMax: money,
   salaryCurrency: z.enum(CURRENCIES),
-  description: z.string().max(50_000, 'At most 50,000 characters including formatting'),
+  description: z.string().max(50_000, 'Tối đa 50.000 ký tự, tính cả định dạng'),
   skillIds: z.array(z.string()),
   preferredSkillIds: z.array(z.string()),
-  minExperienceYears: z.string().regex(/^([0-9]|[12][0-9]|30)?$/, 'Enter a whole number between 0 and 30'),
+  minExperienceYears: z.string().regex(/^([0-9]|[12][0-9]|30)?$/, 'Nhập một số nguyên từ 0 đến 30'),
   hiringManagerId: z.string(),
   recruiterId: z.string(),
   deadline: z.string(),
@@ -38,16 +38,16 @@ export function jobFormSchema({ complete, needsRecruiter }: SchemaOptions) {
   return fields.superRefine((values, context) => {
     const fail = (path: keyof JobFormValues, message: string) => context.addIssue({ code: 'custom', path: [path], message })
     if (values.salaryMin && values.salaryMax && Number(values.salaryMax) < Number(values.salaryMin)) {
-      fail('salaryMax', 'Must be greater than or equal to the minimum salary')
+      fail('salaryMax', 'Phải lớn hơn hoặc bằng lương tối thiểu')
     }
-    if (values.deadline && values.deadline < businessToday()) fail('deadline', 'Must be today or later')
-    if (values.preferredSkillIds.some((id) => values.skillIds.includes(id))) fail('preferredSkillIds', 'A skill is either required or preferred, not both')
-    if (needsRecruiter && !values.recruiterId) fail('recruiterId', 'Choose the recruiter in charge')
+    if (values.deadline && values.deadline < businessToday()) fail('deadline', 'Phải là hôm nay hoặc một ngày sau đó')
+    if (values.preferredSkillIds.some((id) => values.skillIds.includes(id))) fail('preferredSkillIds', 'Một kỹ năng chỉ là bắt buộc hoặc ưu tiên, không phải cả hai')
+    if (needsRecruiter && !values.recruiterId) fail('recruiterId', 'Hãy chọn nhân viên tuyển dụng phụ trách')
     if (complete) {
-      if (!values.departmentId) fail('departmentId', 'Department is required')
-      if (!values.description) fail('description', 'Job description is required')
-      if (values.skillIds.length === 0) fail('skillIds', 'Add at least one skill')
-      if (!values.hiringManagerId) fail('hiringManagerId', 'Hiring manager is required')
+      if (!values.departmentId) fail('departmentId', 'Hãy chọn phòng ban')
+      if (!values.description) fail('description', 'Hãy nhập mô tả công việc')
+      if (values.skillIds.length === 0) fail('skillIds', 'Thêm ít nhất một kỹ năng')
+      if (!values.hiringManagerId) fail('hiringManagerId', 'Hãy chọn trưởng bộ phận')
     }
   })
 }

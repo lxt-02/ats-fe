@@ -61,6 +61,10 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    /* Vietnamese has marks above and below the letters: a little larger is easier to read. */
+    font-size: 106.25%;
+  }
   body {
     @apply bg-background font-sans text-foreground antialiased;
   }
@@ -100,4 +104,16 @@
   .rich-text blockquote {
     @apply border-l-2 border-input pl-3 text-muted-foreground;
   }
+}
+
+/* Calendar of the date fields */
+.rdp-root.rdp-root {
+  --rdp-accent-color: var(--primary);
+  --rdp-accent-background-color: var(--secondary);
+  --rdp-day-height: 2.25rem;
+  --rdp-day-width: 2.25rem;
+  --rdp-day_button-height: 2.125rem;
+  --rdp-day_button-width: 2.125rem;
+  --rdp-nav-height: 2.25rem;
+  font-size: 0.875rem;
 }

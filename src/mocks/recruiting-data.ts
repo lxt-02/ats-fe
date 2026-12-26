@@ -117,7 +117,7 @@ export function resetRecruiting() {
   addCandidate(6, 'Candidate Six', 'six@example.com', null, 'JOB_FAIR', [2, 3], 'candidate-six.docx')
   addCandidate(7, 'Candidate Seven', 'seven@example.com', '+84 900 000 007', 'COMPANY_WEBSITE', [1, 2], 'candidate-seven.pdf')
   const partial = addCandidate(8, 'Candidate Eight', 'eight@example.com', null, 'IMPORT', [], 'candidate-eight.pdf')
-  Object.assign(partial.cvs[0], { parseStatus: 'PARTIAL', parseMessage: 'Phone number and skills were not found.', parsedData: null })
+  Object.assign(partial.cvs[0], { parseStatus: 'PARTIAL', parseMessage: 'CV was partially parsed. The following fields could not be extracted: phone, skills. Please review and complete manually.', parsedData: null })
 
   addApplication(1, 1, 1, 'NEW', 'LINKEDIN', { coverLetter: 'I would like to work on your backend services.' })
   addApplication(2, 1, 2, 'CV_SCREENING', 'TOPCV')

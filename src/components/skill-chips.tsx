@@ -7,7 +7,7 @@ export function SkillChips({ skills, max = skills.length }: { skills: string[]; 
           {skill}
         </li>
       ))}
-      {skills.length > max && <li className="px-1 py-1 text-xs text-muted-foreground">+{skills.length - max} more</li>}
+      {skills.length > max && <li className="px-1 py-1 text-xs text-muted-foreground">+{skills.length - max} kỹ năng khác</li>}
     </ul>
   )
 }

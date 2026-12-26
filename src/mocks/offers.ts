@@ -116,7 +116,7 @@ export const offerHandlers: HttpHandler[] = [
         const approvals = steps.map((step) => ({
           ...step,
           submission: 1,
-          approver: step.role === 'HIRING_MANAGER' ? manager.fullName : 'HR director',
+          approver: step.role === 'HIRING_MANAGER' ? manager.fullName : 'HR Director',
           requestedAt: now(),
           decision: null,
           comment: null,

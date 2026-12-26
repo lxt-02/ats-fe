@@ -6,6 +6,7 @@ import { Controller, useForm, type Resolver } from 'react-hook-form'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { RichTextEditor } from '@/components/rich-text'
+import { DateInput } from '@/components/ui/date-input'
 import { Button } from '@/components/ui/button'
 import { Combobox, MultiCombobox } from '@/components/ui/combobox'
 import { Dialog } from '@/components/ui/dialog'
@@ -16,7 +17,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { useActiveUsers, useDepartments, useSkills, useUser, type Person } from '@/features/directory/api'
 import { ApiError, errorMessage } from '@/lib/api'
-import { businessToday, humanize } from '@/lib/format'
+import { businessToday } from '@/lib/format'
+import { humanize } from '@/lib/labels'
 import { useSessionUser } from '@/lib/session'
 import { getJob, useJobAction, useSaveJob } from './api'
 import { jobFormSchema, toFormValues, toPayload, type JobFormValues } from './job-form-schema'
@@ -40,10 +42,10 @@ export function EditJobPage() {
   if (query.error) {
     return (
       <div className="grid justify-items-center gap-3 py-24 text-center">
-        <h1 className="text-lg font-semibold">This job could not be opened</h1>
+        <h1 className="text-lg font-semibold">Không mở được tin tuyển dụng này</h1>
         <p className="text-sm text-muted-foreground">{errorMessage(query.error)}</p>
         <Button asChild variant="outline">
-          <Link to="/jobs">Back to jobs</Link>
+          <Link to="/jobs">Về danh sách tin</Link>
         </Button>
       </div>
     )
@@ -119,20 +121,20 @@ function JobForm({ job, onReload }: { job: Job | null; onReload: () => unknown }
     if (submitting.current) {
       try {
         const { message } = await action.mutateAsync({ id: result.id, action: 'submit' })
-        toast.success(message ?? 'Job submitted.')
+        toast.success(message ?? 'Đã gửi tin đi duyệt.')
       } catch (error) {
-        toast.error(`Saved as a draft, but not submitted: ${errorMessage(error)}`)
+        toast.error(`Đã lưu bản nháp nhưng chưa gửi duyệt được: ${errorMessage(error)}`)
         return
       }
     } else {
-      toast.success(isDraft ? 'Draft saved.' : 'Changes saved.')
+      toast.success(isDraft ? 'Đã lưu bản nháp.' : 'Đã lưu thay đổi.')
     }
     await navigate(`/jobs/${result.id}`)
   }
 
   const submitAs = (forApproval: boolean) => {
     submitting.current = forApproval
-    void form.handleSubmit(persist, () => toast.error('Please correct the highlighted fields.'))()
+    void form.handleSubmit(persist, () => toast.error('Hãy sửa các ô được tô đỏ.'))()
   }
 
   const busy = formState.isSubmitting
@@ -149,38 +151,38 @@ function JobForm({ job, onReload }: { job: Job | null; onReload: () => unknown }
     >
       <header className="grid gap-2">
         <Link to={backTo} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="size-4" /> {job ? 'Back to job' : 'Back to jobs'}
+          <ArrowLeft className="size-4" /> {job ? 'Về tin tuyển dụng' : 'Về danh sách tin'}
         </Link>
-        <h1 className="text-2xl font-semibold tracking-tight">{job ? 'Edit job requisition' : 'Create job requisition'}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{job ? 'Sửa tin tuyển dụng' : 'Tạo tin tuyển dụng'}</h1>
         {locked && (
           <p className="flex gap-2 rounded-md bg-amber-50 p-3 text-sm text-amber-900">
             <Lock className="size-4 shrink-0 translate-y-0.5" />
-            This job is published. Unpublish it to change the title, department or employment type.
+            Tin này đang được đăng. Hãy gỡ tin nếu muốn đổi tên công việc, phòng ban hoặc hình thức làm việc.
           </p>
         )}
         {listError && (
           <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-800">
-            Some choices could not be loaded: {errorMessage(listError)}
+            Không tải được một số lựa chọn: {errorMessage(listError)}
           </p>
         )}
       </header>
 
-      <Section title="Basic information">
-        <Field label="Job title" required error={errors.title?.message} className="sm:col-span-2">
-          {(field) => <Input {...field} {...register('title')} readOnly={locked} maxLength={200} placeholder="e.g. Senior Java Developer" />}
+      <Section title="Thông tin chung">
+        <Field label="Tên công việc" required error={errors.title?.message} className="sm:col-span-2">
+          {(field) => <Input {...field} {...register('title')} readOnly={locked} maxLength={200} placeholder="Ví dụ: Lập trình viên Java" />}
         </Field>
         <Controller
           control={control}
           name="departmentId"
           render={({ field }) => (
-            <Field label="Department" required error={errors.departmentId?.message}>
+            <Field label="Phòng ban" required error={errors.departmentId?.message}>
               {(props) => (
                 <Select
                   {...props}
                   disabled={locked}
                   value={field.value}
                   onValueChange={field.onChange}
-                  placeholder="Choose a department"
+                  placeholder="Chọn phòng ban"
                   options={withCurrent(
                     named(departments.data),
                     job?.department ? { value: String(job.department.id), label: job.department.name ?? `#${job.department.id}` } : null,
@@ -194,47 +196,47 @@ function JobForm({ job, onReload }: { job: Job | null; onReload: () => unknown }
           control={control}
           name="employmentType"
           render={({ field }) => (
-            <Field label="Employment type">
+            <Field label="Hình thức làm việc">
               {(props) => <Select {...props} disabled={locked} value={field.value} onValueChange={field.onChange} options={toOptions(EMPLOYMENT_TYPES)} />}
             </Field>
           )}
         />
-        <Field label="Location" error={errors.location?.message}>
-          {(field) => <Input {...field} {...register('location')} maxLength={200} placeholder="e.g. Ho Chi Minh City, Vietnam" />}
+        <Field label="Địa điểm" error={errors.location?.message}>
+          {(field) => <Input {...field} {...register('location')} maxLength={200} placeholder="Ví dụ: TP. Hồ Chí Minh" />}
         </Field>
         <Field
-          label="Number of positions"
+          label="Số lượng cần tuyển"
           error={errors.positionsCount?.message}
-          hint={job && job.hiredCount > 0 ? `${job.hiredCount} already hired; the job closes when every position is filled.` : undefined}
+          hint={job && job.hiredCount > 0 ? `Đã tuyển ${job.hiredCount}; tin tự đóng khi tuyển đủ người.` : undefined}
         >
           {(field) => <Input {...field} {...register('positionsCount')} type="number" min={1} max={99} />}
         </Field>
       </Section>
 
-      <Section title="Compensation">
+      <Section title="Mức lương">
         <Controller
           control={control}
           name="salaryCurrency"
           render={({ field }) => (
-            <Field label="Currency" className="sm:col-span-2 sm:max-w-40">
+            <Field label="Loại tiền" className="sm:col-span-2 sm:max-w-40">
               {(props) => <Select {...props} value={field.value} onValueChange={field.onChange} options={CURRENCIES.map((value) => ({ value, label: value }))} />}
             </Field>
           )}
         />
-        <Field label="Minimum salary" error={errors.salaryMin?.message}>
+        <Field label="Lương tối thiểu" error={errors.salaryMin?.message}>
           {(field) => <Input {...field} {...register('salaryMin')} inputMode="decimal" />}
         </Field>
-        <Field label="Maximum salary" error={errors.salaryMax?.message}>
+        <Field label="Lương tối đa" error={errors.salaryMax?.message}>
           {(field) => <Input {...field} {...register('salaryMax')} inputMode="decimal" />}
         </Field>
       </Section>
 
-      <Section title="Job details">
+      <Section title="Nội dung công việc">
         <Controller
           control={control}
           name="description"
           render={({ field }) => (
-            <Field label="Job description" required error={errors.description?.message} className="sm:col-span-2">
+            <Field label="Mô tả công việc" required error={errors.description?.message} className="sm:col-span-2">
               {(props) => <RichTextEditor {...props} value={field.value} onChange={field.onChange} onBlur={field.onBlur} />}
             </Field>
           )}
@@ -243,7 +245,7 @@ function JobForm({ job, onReload }: { job: Job | null; onReload: () => unknown }
           control={control}
           name="skillIds"
           render={({ field }) => (
-            <Field label="Required skills" required error={errors.skillIds?.message} className="sm:col-span-2">
+            <Field label="Kỹ năng bắt buộc" required error={errors.skillIds?.message} className="sm:col-span-2">
               {(props) => <SkillPicker {...props} options={skillOptions} values={field.value} onValuesChange={field.onChange} />}
             </Field>
           )}
@@ -252,31 +254,31 @@ function JobForm({ job, onReload }: { job: Job | null; onReload: () => unknown }
           control={control}
           name="preferredSkillIds"
           render={({ field }) => (
-            <Field label="Preferred skills" hint="Raise the match score, but are not needed." error={errors.preferredSkillIds?.message} className="sm:col-span-2">
+            <Field label="Kỹ năng ưu tiên" hint="Giúp tăng độ phù hợp nhưng không bắt buộc." error={errors.preferredSkillIds?.message} className="sm:col-span-2">
               {(props) => <SkillPicker {...props} options={skillOptions} values={field.value} onValuesChange={field.onChange} />}
             </Field>
           )}
         />
-        <Field label="Minimum years of experience" error={errors.minExperienceYears?.message}>
+        <Field label="Số năm kinh nghiệm tối thiểu" error={errors.minExperienceYears?.message}>
           {(field) => <Input {...field} {...register('minExperienceYears')} type="number" min={0} max={30} />}
         </Field>
       </Section>
 
-      <Section title="Hiring team">
+      <Section title="Người phụ trách">
         <Controller
           control={control}
           name="hiringManagerId"
           render={({ field }) => (
-            <Field label="Hiring manager" required error={errors.hiringManagerId?.message}>
+            <Field label="Trưởng bộ phận" required error={errors.hiringManagerId?.message}>
               {(props) => (
                 <Combobox
                   {...props}
                   value={field.value}
                   onValueChange={field.onChange}
                   options={withCurrent(people(managers.data), currentManager.data ? people([currentManager.data])[0] : null)}
-                  placeholder="Choose a hiring manager"
-                  searchPlaceholder="Search by name or email..."
-                  emptyText="No active hiring manager found."
+                  placeholder="Chọn trưởng bộ phận"
+                  searchPlaceholder="Tìm theo tên hoặc email..."
+                  emptyText="Không có trưởng bộ phận nào đang hoạt động."
                 />
               )}
             </Field>
@@ -287,37 +289,39 @@ function JobForm({ job, onReload }: { job: Job | null; onReload: () => unknown }
             control={control}
             name="recruiterId"
             render={({ field }) => (
-              <Field label="Assigned recruiter" required error={errors.recruiterId?.message}>
+              <Field label="Nhân viên tuyển dụng phụ trách" required error={errors.recruiterId?.message}>
                 {(props) => (
                   <Combobox
                     {...props}
                     value={field.value}
                     onValueChange={field.onChange}
                     options={people(recruiters.data)}
-                    placeholder="Choose a recruiter"
-                    searchPlaceholder="Search by name or email..."
-                    emptyText="No active recruiter found."
+                    placeholder="Chọn nhân viên tuyển dụng"
+                    searchPlaceholder="Tìm theo tên hoặc email..."
+                    emptyText="Không có nhân viên tuyển dụng nào đang hoạt động."
                   />
                 )}
               </Field>
             )}
           />
         ) : (
-          <Field label="Assigned recruiter">
+          <Field label="Nhân viên tuyển dụng phụ trách">
             {(field) => <Input {...field} readOnly value={recruiter.data?.fullName ?? ''} />}
           </Field>
         )}
       </Section>
 
-      <Section title="Publication settings">
-        <Field label="Application deadline" error={errors.deadline?.message}>
-          {(field) => <Input {...field} {...register('deadline')} type="date" min={businessToday()} />}
+      <Section title="Cài đặt đăng tin">
+        <Field label="Hạn nộp đơn" error={errors.deadline?.message}>
+          {(field) => (
+            <Controller name="deadline" control={control} render={({ field: { value, onChange, onBlur } }) => <DateInput {...field} min={businessToday()} value={value} onChange={onChange} onBlur={onBlur} />} />
+          )}
         </Field>
         <Controller
           control={control}
           name="priority"
           render={({ field }) => (
-            <Field label="Priority">
+            <Field label="Mức ưu tiên">
               {(props) => <Select {...props} value={field.value} onValueChange={field.onChange} options={toOptions(PRIORITIES)} />}
             </Field>
           )}
@@ -326,7 +330,7 @@ function JobForm({ job, onReload }: { job: Job | null; onReload: () => unknown }
           control={control}
           name="requiresApproval"
           render={({ field }) => (
-            <Field label="Approval required" hint="Hiring manager must approve before publishing" className="sm:col-span-2">
+            <Field label="Cần duyệt" hint="Trưởng bộ phận phải duyệt trước khi đăng" className="sm:col-span-2">
               {({ id, ...props }) => <Switch id={id} aria-describedby={props['aria-describedby']} checked={field.value} onCheckedChange={field.onChange} />}
             </Field>
           )}
@@ -335,14 +339,14 @@ function JobForm({ job, onReload }: { job: Job | null; onReload: () => unknown }
 
       <div className="sticky bottom-0 -mx-4 flex flex-wrap justify-end gap-2 border-t bg-background/90 px-4 py-3 backdrop-blur sm:mx-0 sm:px-0">
         <Button asChild variant="outline" className="mr-auto">
-          <Link to={backTo}>Cancel</Link>
+          <Link to={backTo}>Hủy</Link>
         </Button>
         <Button type="submit" variant={isDraft ? 'outline-primary' : 'default'} disabled={busy}>
-          {isDraft ? 'Save draft' : 'Save changes'}
+          {isDraft ? 'Lưu bản nháp' : 'Lưu thay đổi'}
         </Button>
         {isDraft && (
           <Button disabled={busy} onClick={() => submitAs(true)}>
-            Save & submit
+            Lưu và gửi duyệt
           </Button>
         )}
       </div>
@@ -350,14 +354,14 @@ function JobForm({ job, onReload }: { job: Job | null; onReload: () => unknown }
       <Dialog
         open={stale}
         onOpenChange={setStale}
-        title="Someone else changed this job"
-        description="It was saved by another person after you opened it, so your changes were not saved. Load the latest version, then make your changes again."
+        title="Có người vừa sửa tin này"
+        description="Một người khác đã lưu tin sau khi bạn mở, nên thay đổi của bạn chưa được lưu. Hãy tải bản mới nhất rồi sửa lại."
         footer={
           <>
             <Button variant="outline" onClick={() => setStale(false)}>
-              Keep my text for now
+              Tạm giữ nội dung của tôi
             </Button>
-            <Button onClick={onReload}>Load latest version</Button>
+            <Button onClick={onReload}>Tải bản mới nhất</Button>
           </>
         }
       />
@@ -368,7 +372,7 @@ function JobForm({ job, onReload }: { job: Job | null; onReload: () => unknown }
 type SkillPickerProps = Omit<ComponentProps<typeof MultiCombobox>, 'placeholder' | 'searchPlaceholder' | 'emptyText'>
 
 const SkillPicker = (props: SkillPickerProps) => (
-  <MultiCombobox {...props} placeholder="Add skills" searchPlaceholder="Search skills..." emptyText="No matching skill." />
+  <MultiCombobox {...props} placeholder="Thêm kỹ năng" searchPlaceholder="Tìm kỹ năng..." emptyText="Không có kỹ năng phù hợp." />
 )
 
 function Section({ title, children }: { title: string; children: ReactNode }) {

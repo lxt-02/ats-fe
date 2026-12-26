@@ -27,14 +27,14 @@ export function JobAlertForm({ keyword, departmentId, departmentName, location }
         <BellRing className="mt-0.5 size-5 shrink-0 text-primary" />
         <div className="grid min-w-0 gap-1">
           <h2 id="job-alert" className="font-semibold">
-            Get Notified When Jobs Open
+            Nhận tin khi có việc mới
           </h2>
-          <p className="text-sm break-words text-muted-foreground">{scope ? `We write to you when a job for ${scope} opens.` : 'We write to you when a job opens. Search or filter first to only hear about some jobs.'}</p>
+          <p className="text-sm break-words text-muted-foreground">{scope ? `Chúng tôi sẽ gửi email khi có việc mới về ${scope}.` : 'Chúng tôi sẽ gửi email khi có việc mới. Hãy tìm hoặc lọc trước nếu bạn chỉ muốn nhận một số tin.'}</p>
         </div>
       </div>
       {create.data ? (
         <p role="status" className="text-sm">
-          {create.data.message ?? 'Please check your email to confirm.'}
+          {create.data.message ?? 'Hãy mở email để xác nhận.'}
         </p>
       ) : (
         <form
@@ -42,11 +42,11 @@ export function JobAlertForm({ keyword, departmentId, departmentName, location }
           className="flex flex-wrap items-start gap-2"
           onSubmit={handleSubmit((values) => create.mutate({ email: values.email, keyword: keyword || null, departmentId: Number(departmentId) || null, location: location || null }))}
         >
-          <Field label="Email address" className="min-w-48 flex-1" error={formState.errors.email?.message ?? (create.error ? errorMessage(create.error) : undefined)}>
+          <Field label="Địa chỉ email" className="min-w-48 flex-1" error={formState.errors.email?.message ?? (create.error ? errorMessage(create.error) : undefined)}>
             {(control) => <Input {...control} {...register('email')} type="email" autoComplete="email" />}
           </Field>
           <Button type="submit" className="mt-6.5" loading={create.isPending}>
-            Notify me
+            Nhận tin
           </Button>
         </form>
       )}

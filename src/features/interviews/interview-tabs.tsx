@@ -5,11 +5,11 @@ export function InterviewTabs() {
   const manages = useSessionUser()?.role !== 'HIRING_MANAGER'
   return (
     <PageTabs
-      label="Interviews"
+      label="Phỏng vấn"
       tabs={[
-        { to: '/interviews', label: 'All interviews' },
-        ...(manages ? [{ to: '/interviews/slots', label: 'Booking slots' }] : []),
-        { to: '/interviews/assignments', label: 'Team assignments' },
+        { to: '/interviews', label: 'Mọi buổi phỏng vấn' },
+        ...(manages ? [{ to: '/interviews/slots', label: 'Khung giờ đặt lịch' }] : []),
+        { to: '/interviews/assignments', label: 'Phân phòng ban' },
       ]}
     />
   )

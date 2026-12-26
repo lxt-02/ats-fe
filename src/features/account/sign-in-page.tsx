@@ -19,7 +19,7 @@ function useAfterSignIn() {
   return user && (from ?? '/')
 }
 
-const signInSchema = z.object({ email, password: z.string().min(1, 'This field is required.') })
+const signInSchema = z.object({ email, password: z.string().min(1, 'Vui lòng nhập ô này.') })
 
 /** UC-01.8, UC-01.9 */
 export function SignInPage() {
@@ -28,34 +28,34 @@ export function SignInPage() {
   const { register, handleSubmit, formState } = useForm({ resolver: zodResolver(signInSchema), defaultValues: { email: '', password: '' } })
   if (target) return <Navigate to={target} replace />
   return (
-    <AccountCard title="Sign in" description="See the status of your applications.">
+    <AccountCard title="Đăng nhập" description="Xem tình trạng các đơn ứng tuyển của bạn.">
       <form noValidate className="grid gap-4" onSubmit={handleSubmit((values) => login.mutate(values))}>
-        <Field label="Email address" error={formState.errors.email?.message}>
+        <Field label="Địa chỉ email" error={formState.errors.email?.message}>
           {(control) => <Input {...control} {...register('email')} type="email" autoComplete="email" />}
         </Field>
-        <Field label="Password" error={formState.errors.password?.message}>
+        <Field label="Mật khẩu" error={formState.errors.password?.message}>
           {(control) => <Input {...control} {...register('password')} type="password" autoComplete="current-password" />}
         </Field>
         {login.error && <FormProblem>{errorMessage(login.error)}</FormProblem>}
         <Button type="submit" loading={login.isPending}>
-          Sign in
+          Đăng nhập
         </Button>
         <Link to="/forgot-password" className="justify-self-center text-sm text-primary hover:underline">
-          Forgot your password?
+          Quên mật khẩu?
         </Link>
       </form>
       <SocialSignIn />
       <p className="text-center text-sm text-muted-foreground">
-        No account yet?{' '}
+        Chưa có tài khoản?{' '}
         <Link to="/register" className="text-primary hover:underline">
-          Create one
+          Tạo tài khoản
         </Link>
       </p>
     </AccountCard>
   )
 }
 
-const registerSchema = z.object({ fullName: z.string().trim().min(1, 'This field is required.').max(255, 'At most 255 characters'), email, password })
+const registerSchema = z.object({ fullName: z.string().trim().min(1, 'Vui lòng nhập ô này.').max(255, 'Tối đa 255 ký tự'), email, password })
 
 /** UC-01.7 */
 export function RegisterPage() {
@@ -65,27 +65,27 @@ export function RegisterPage() {
   const { errors } = formState
   if (target) return <Navigate to={target} replace />
   return (
-    <AccountCard title="Create an account" description="Use the email address of your applications to follow them here.">
+    <AccountCard title="Tạo tài khoản" description="Dùng đúng địa chỉ email đã nộp đơn để theo dõi đơn tại đây.">
       <form noValidate className="grid gap-4" onSubmit={handleSubmit((values) => create.mutate(values))}>
-        <Field label="Full name" required error={errors.fullName?.message}>
+        <Field label="Họ và tên" required error={errors.fullName?.message}>
           {(control) => <Input {...control} {...register('fullName')} autoComplete="name" />}
         </Field>
-        <Field label="Email address" required error={errors.email?.message}>
+        <Field label="Địa chỉ email" required error={errors.email?.message}>
           {(control) => <Input {...control} {...register('email')} type="email" autoComplete="email" />}
         </Field>
-        <Field label="Password" required hint={PASSWORD_HINT} error={errors.password?.message}>
+        <Field label="Mật khẩu" required hint={PASSWORD_HINT} error={errors.password?.message}>
           {(control) => <Input {...control} {...register('password')} type="password" autoComplete="new-password" />}
         </Field>
         {create.error && <FormProblem>{errorMessage(create.error)}</FormProblem>}
         <Button type="submit" loading={create.isPending}>
-          Create account
+          Tạo tài khoản
         </Button>
       </form>
       <SocialSignIn />
       <p className="text-center text-sm text-muted-foreground">
-        Already have an account?{' '}
+        Đã có tài khoản?{' '}
         <Link to="/sign-in" className="text-primary hover:underline">
-          Sign in
+          Đăng nhập
         </Link>
       </p>
     </AccountCard>

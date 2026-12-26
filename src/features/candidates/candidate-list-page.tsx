@@ -1,17 +1,18 @@
-import { Search, SearchX, Upload } from 'lucide-react'
+import { SearchX, Upload } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { SkillChips } from '@/components/skill-chips'
+import { Field } from '@/components/ui/field'
+import { FilterBar, SelectFilter } from '@/components/ui/filter-bar'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
-import { Combobox, MultiCombobox } from '@/components/ui/combobox'
+import { MultiCombobox } from '@/components/ui/combobox'
 import { Input } from '@/components/ui/input'
 import { Pagination } from '@/components/ui/pagination'
-import { Select } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EmptyState, ErrorState } from '@/components/ui/state'
 import { useSkills } from '@/features/directory/api'
-import { useJobOptions } from '@/features/jobs/api'
+import { JobFilter } from '@/features/jobs/job-filter'
 import { formatDate } from '@/lib/format'
 import { sourceLabel } from '@/lib/sources'
 import { useDebouncedValue } from '@/lib/use-debounced-value'
@@ -19,20 +20,17 @@ import { cn } from '@/lib/utils'
 import { CANDIDATE_PAGE_SIZE, useCandidates, type CandidateItem } from './api'
 import { ParseBadge } from './parse-badge'
 
-const ALL = 'all'
 const CV_FILTER = [
-  { value: ALL, label: 'All CVs' },
-  { value: 'PARSED', label: 'CV read' },
-  { value: 'PARTIAL', label: 'Check details' },
-  { value: 'FAILED', label: 'Unreadable CV' },
-  { value: 'PENDING', label: 'Reading CV' },
+  { value: 'PARSED', label: 'Đã đọc CV' },
+  { value: 'PARTIAL', label: 'Cần kiểm tra' },
+  { value: 'FAILED', label: 'Không đọc được CV' },
+  { value: 'PENDING', label: 'Đang đọc CV' },
 ]
 const DUPLICATE_FILTER = [
-  { value: ALL, label: 'With duplicates' },
-  { value: 'true', label: 'Only duplicates' },
-  { value: 'false', label: 'No duplicates' },
+  { value: 'true', label: 'Chỉ hồ sơ trùng' },
+  { value: 'false', label: 'Bỏ hồ sơ trùng' },
 ]
-const COLUMNS = ['Candidate', 'Skills', 'Source', 'CV', 'Applications', 'Added']
+const COLUMNS = ['Ứng viên', 'Kỹ năng', 'Nguồn', 'CV', 'Số đơn', 'Ngày thêm']
 
 /** SCR-INTERNAL-003 */
 export function CandidateListPage() {
@@ -53,7 +51,7 @@ export function CandidateListPage() {
     setParams((current) => {
       const next = new URLSearchParams(current)
       next.delete('page')
-      if (value && value !== ALL) next.set(name, value)
+      if (value) next.set(name, value)
       else next.delete(name)
       return next
     })
@@ -76,68 +74,64 @@ export function CandidateListPage() {
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [keyword])
 
+  const clear = () => {
+    setText('')
+    setParams({})
+  }
+
   const skills = useSkills()
-  const jobs = useJobOptions()
   const candidates = useCandidates(search)
 
   return (
     <div className="grid grid-cols-1 gap-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Candidate Database</h1>
-          <p className="text-sm text-muted-foreground">Search, filter, and manage your talent pool</p>
+          <h1 className="text-2xl font-semibold tracking-tight">Kho ứng viên</h1>
+          <p className="text-sm text-muted-foreground">Tìm, lọc và xem hồ sơ mọi ứng viên</p>
         </div>
         <Button asChild>
           <Link to="/candidates/import">
-            <Upload /> Import CVs
+            <Upload /> Nhập CV
           </Link>
         </Button>
       </header>
 
-      <section aria-label="Filters" className="grid grid-cols-1 items-start gap-3 rounded-xl border bg-card p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-5">
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-3 left-3 size-4 text-muted-foreground" />
-          <Input type="search" aria-label="Search candidates" placeholder="Search candidates..." maxLength={200} className="pl-9" value={text} onChange={(event) => setText(event.target.value)} />
-        </div>
-        <MultiCombobox
-          aria-label="Skills"
-          values={search.skillIds ? search.skillIds.split(',') : []}
-          onValuesChange={(values) => set('skills', values.join(','))}
-          options={(skills.data ?? []).map((skill) => ({ value: String(skill.id), label: skill.name }))}
-          placeholder="Skills"
-          searchPlaceholder="Search skills..."
-          emptyText="No matching skill."
-        />
-        <Combobox
-          aria-label="Job"
-          value={search.jobId || ALL}
-          onValueChange={(value) => set('job', value)}
-          options={[{ value: ALL, label: 'All jobs' }, ...(jobs.data ?? []).map((job) => ({ value: String(job.id), label: job.title }))]}
-          placeholder="Job"
-          searchPlaceholder="Search jobs..."
-          emptyText="No job found."
-        />
-        <Select aria-label="CV status" value={search.parseStatus || ALL} onValueChange={(value) => set('cv', value)} options={CV_FILTER} />
-        <Select aria-label="Duplicates" value={search.duplicate || ALL} onValueChange={(value) => set('duplicate', value)} options={DUPLICATE_FILTER} />
-      </section>
+      <FilterBar onClear={filtered && clear}>
+        <Field label="Tìm ứng viên">
+          {(control) => <Input {...control} type="search" placeholder="Tên, email, số điện thoại" maxLength={200} value={text} onChange={(event) => setText(event.target.value)} />}
+        </Field>
+        <Field label="Kỹ năng">
+          {(control) => (
+            <MultiCombobox
+              {...control}
+              values={search.skillIds ? search.skillIds.split(',') : []}
+              onValuesChange={(values) => set('skills', values.join(','))}
+              options={(skills.data ?? []).map((skill) => ({ value: String(skill.id), label: skill.name }))}
+              placeholder="Mọi kỹ năng"
+              searchPlaceholder="Tìm kỹ năng..."
+              emptyText="Không có kỹ năng phù hợp."
+            />
+          )}
+        </Field>
+        <JobFilter value={search.jobId} onChange={(value) => set('job', value)} allLabel="Mọi tin tuyển dụng" />
+        <SelectFilter label="Trạng thái CV" all="Mọi CV" value={search.parseStatus} onChange={(value) => set('cv', value)} options={CV_FILTER} />
+        <SelectFilter label="Hồ sơ trùng" all="Gồm cả hồ sơ trùng" value={search.duplicate} onChange={(value) => set('duplicate', value)} options={DUPLICATE_FILTER} />
+      </FilterBar>
 
       <section className="overflow-hidden rounded-xl border bg-card shadow-xs">
         {candidates.error ? (
-          <ErrorState title="Candidates could not be loaded" error={candidates.error} onRetry={() => candidates.refetch()} />
+          <ErrorState title="Không tải được danh sách ứng viên" error={candidates.error} onRetry={() => candidates.refetch()} />
         ) : candidates.data?.items.length === 0 ? (
-          <EmptyState icon={SearchX} title="No candidates found.">
+          <EmptyState icon={SearchX} title="Không tìm thấy ứng viên.">
             {filtered ? (
               <Button
                 variant="outline-primary"
-                onClick={() => {
-                  setText('')
-                  setParams({})
-                }}
+                onClick={clear}
               >
-                Clear all filters
+                Bỏ hết bộ lọc
               </Button>
             ) : (
-              'Candidates appear here when they apply or when you import their CVs.'
+              'Ứng viên hiện ở đây khi họ nộp đơn hoặc khi bạn nhập CV của họ.'
             )}
           </EmptyState>
         ) : (
@@ -147,7 +141,7 @@ export function CandidateListPage() {
                 <thead className="bg-muted/60 text-left text-xs font-medium text-muted-foreground">
                   <tr>
                     {COLUMNS.map((heading) => (
-                      <th key={heading} scope="col" className={cn('px-4 py-3', heading === 'Applications' && 'text-right')}>
+                      <th key={heading} scope="col" className={cn('px-4 py-3', heading === 'Số đơn' && 'text-right')}>
                         {heading}
                       </th>
                     ))}
@@ -168,7 +162,7 @@ export function CandidateListPage() {
             </div>
             {candidates.data && (
               <Pagination
-                noun="candidates"
+                noun="ứng viên"
                 size={CANDIDATE_PAGE_SIZE}
                 page={candidates.data.page}
                 totalPages={candidates.data.totalPages}
@@ -197,9 +191,9 @@ function Row({ candidate }: { candidate: CandidateItem }) {
           <Avatar name={candidate.fullName} seed={candidate.id} />
           <div>
             <Link to={`/candidates/${candidate.id}`} className="font-medium hover:text-primary hover:underline">
-              {candidate.fullName ?? 'Unnamed candidate'}
+              {candidate.fullName ?? 'Ứng viên chưa có tên'}
             </Link>
-            {candidate.duplicate && <span className="ml-2 rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800">Duplicate</span>}
+            {candidate.duplicate && <span className="ml-2 rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800">Trùng</span>}
             <p className="text-xs text-muted-foreground">{candidate.email ?? candidate.phone ?? '—'}</p>
           </div>
         </div>

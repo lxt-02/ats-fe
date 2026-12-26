@@ -50,8 +50,8 @@ const finish = (message: string, onClose: () => void) => ({
 })
 
 const MOVE_HINT: Partial<Record<Stage, string>> = {
-  REJECTED: 'The candidate may receive a rejection email.',
-  HIRED: 'This fills one opening of the job. A hired candidate cannot be moved again.',
+  REJECTED: 'Ứng viên có thể nhận email báo không đạt.',
+  HIRED: 'Việc này dùng một chỗ tuyển của tin. Ứng viên đã tuyển không chuyển bước lại được.',
 }
 
 function MoveDialog({ subject, onClose, to }: ActionProps & { to: Stage }) {
@@ -60,9 +60,9 @@ function MoveDialog({ subject, onClose, to }: ActionProps & { to: Stage }) {
   const rejecting = to === 'REJECTED'
   return (
     <FormDialog
-      title={rejecting ? `Reject ${subject.candidateName}?` : `Move ${subject.candidateName} to ${STAGES[to]}?`}
+      title={rejecting ? `Loại ${subject.candidateName}?` : `Chuyển ${subject.candidateName} sang ${STAGES[to]}?`}
       description={MOVE_HINT[to]}
-      submitLabel={rejecting ? 'Reject' : 'Move'}
+      submitLabel={rejecting ? 'Loại' : 'Chuyển'}
       destructive={rejecting}
       disabled={rejecting && !note.trim()}
       pending={move.isPending}
@@ -70,7 +70,7 @@ function MoveDialog({ subject, onClose, to }: ActionProps & { to: Stage }) {
       onClose={onClose}
       onSubmit={() => move.mutate({ id: subject.applicationId, to, note: note.trim() || undefined }, finish(`${subject.candidateName}: ${STAGES[to]}.`, onClose))}
     >
-      <NoteField label={rejecting ? 'Reason' : 'Note'} required={rejecting} value={note} onChange={setNote} />
+      <NoteField label={rejecting ? 'Lý do' : 'Ghi chú'} required={rejecting} value={note} onChange={setNote} />
     </FormDialog>
   )
 }
@@ -80,14 +80,14 @@ function ReopenDialog({ subject, onClose }: ActionProps) {
   const reopen = useReopen()
   return (
     <FormDialog
-      title={`Reopen ${subject.candidateName}?`}
-      submitLabel="Reopen"
+      title={`Mở lại đơn của ${subject.candidateName}?`}
+      submitLabel="Mở lại đơn"
       pending={reopen.isPending}
       error={reopen.error}
       onClose={onClose}
-      onSubmit={() => reopen.mutate({ id: subject.applicationId, note: note.trim() || undefined }, finish('Application reopened.', onClose))}
+      onSubmit={() => reopen.mutate({ id: subject.applicationId, note: note.trim() || undefined }, finish('Đã mở lại đơn.', onClose))}
     >
-      <NoteField label="Note" value={note} onChange={setNote} />
+      <NoteField label="Ghi chú" value={note} onChange={setNote} />
     </FormDialog>
   )
 }
@@ -99,31 +99,31 @@ function TransferDialog({ subject, onClose }: ActionProps) {
   const transfer = useTransfer()
   return (
     <FormDialog
-      title={`Transfer ${subject.candidateName}`}
-      description="The candidate starts as New on the other job. This application is closed as transferred."
-      submitLabel="Transfer"
+      title={`Chuyển ${subject.candidateName} sang tin khác`}
+      description="Ứng viên bắt đầu lại từ bước Mới ở tin kia. Đơn này sẽ đóng với trạng thái đã chuyển."
+      submitLabel="Chuyển"
       disabled={!target}
       pending={transfer.isPending}
       error={transfer.error ?? jobs.error}
       onClose={onClose}
       onSubmit={() =>
-        transfer.mutate({ id: subject.applicationId, targetJobId: Number(target), note: note.trim() || undefined }, finish('Candidate transferred.', onClose))
+        transfer.mutate({ id: subject.applicationId, targetJobId: Number(target), note: note.trim() || undefined }, finish('Đã chuyển ứng viên.', onClose))
       }
     >
-      <Field label="Target job" required>
+      <Field label="Tin tuyển dụng nhận" required>
         {(control) => (
           <Combobox
             {...control}
             value={target}
             onValueChange={setTarget}
             options={(jobs.data ?? []).filter((job) => job.id !== subject.jobId).map((job) => ({ value: String(job.id), label: job.title }))}
-            placeholder="Choose a published job"
-            searchPlaceholder="Search jobs..."
-            emptyText="No other published job."
+            placeholder="Chọn một tin đang đăng"
+            searchPlaceholder="Tìm tin tuyển dụng..."
+            emptyText="Không có tin nào khác đang đăng."
           />
         )}
       </Field>
-      <NoteField label="Note" value={note} onChange={setNote} />
+      <NoteField label="Ghi chú" value={note} onChange={setNote} />
     </FormDialog>
   )
 }
@@ -135,8 +135,8 @@ function ApproveDialog({ subject, onClose }: ActionProps) {
   const decide = useHmDecision()
   return (
     <FormDialog
-      title={`Approve ${subject.candidateName}`}
-      submitLabel="Approve & assign"
+      title={`Duyệt ${subject.candidateName}`}
+      submitLabel="Duyệt và phân phòng ban"
       disabled={!team}
       pending={decide.isPending}
       error={decide.error ?? departments.error}
@@ -144,22 +144,22 @@ function ApproveDialog({ subject, onClose }: ActionProps) {
       onSubmit={() =>
         decide.mutate(
           { id: subject.applicationId, decision: 'APPROVE', teamId: Number(team), comment: comment.trim() || undefined },
-          finish('Candidate approved.', onClose),
+          finish('Đã duyệt ứng viên.', onClose),
         )
       }
     >
-      <Field label="Team" required>
+      <Field label="Phòng ban" required>
         {(control) => (
           <Select
             {...control}
             value={team}
             onValueChange={setTeam}
-            placeholder="Choose the team that takes the candidate"
+            placeholder="Chọn phòng ban nhận ứng viên"
             options={(departments.data ?? []).map((item) => ({ value: String(item.id), label: item.name }))}
           />
         )}
       </Field>
-      <NoteField label="Comment" value={comment} onChange={setComment} />
+      <NoteField label="Nhận xét" value={comment} onChange={setComment} />
     </FormDialog>
   )
 }
@@ -169,17 +169,17 @@ function DeclineDialog({ subject, onClose }: ActionProps) {
   const decide = useHmDecision()
   return (
     <FormDialog
-      title={`Reject ${subject.candidateName}?`}
+      title={`Loại ${subject.candidateName}?`}
       description={MOVE_HINT.REJECTED}
-      submitLabel="Reject"
+      submitLabel="Loại"
       destructive
       disabled={!comment.trim()}
       pending={decide.isPending}
       error={decide.error}
       onClose={onClose}
-      onSubmit={() => decide.mutate({ id: subject.applicationId, decision: 'REJECT', comment: comment.trim() }, finish('Candidate rejected.', onClose))}
+      onSubmit={() => decide.mutate({ id: subject.applicationId, decision: 'REJECT', comment: comment.trim() }, finish('Đã loại ứng viên.', onClose))}
     >
-      <NoteField label="Reason" required value={comment} onChange={setComment} />
+      <NoteField label="Lý do" required value={comment} onChange={setComment} />
     </FormDialog>
   )
 }

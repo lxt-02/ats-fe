@@ -47,8 +47,8 @@ function log(type: string, applicationId: number, status: EmailLog['status'] = '
 export function resetNotifications() {
   hmDecision = null
   notifications = [
-    { id: 1, type: 'APPLICATION', title: 'New application', message: 'Candidate One applied for Senior Java Developer.', link: '/applications/1', applicationId: 1, createdAt: daysFromNow(-1), read: false },
-    { id: 2, type: 'SLA', title: 'Application is overdue', message: 'Candidate Two has been in CV screening for too long.', link: null, applicationId: 2, createdAt: daysFromNow(-2), read: true },
+    { id: 1, type: 'APPLICATION', title: 'Candidate transferred', message: 'Candidate Candidate One has been transferred from DevOps Engineer to Senior Java Developer by Demo Recruiter.', link: '/applications/1', applicationId: 1, createdAt: daysFromNow(-1), read: false },
+    { id: 2, type: 'SLA', title: 'Overdue application needs attention', message: 'Candidate Two has been in CV Reviewing for 25 business hours. Due: 25/12/2026 10:00. (Senior Java Developer)', link: null, applicationId: 2, createdAt: daysFromNow(-2), read: true },
   ]
   templates = [
     template('AUTO_REPLY', 'Application received', 'We received your application for {{jobTitle}}', 'Thank you for your application.'),
@@ -77,7 +77,7 @@ export const notificationHandlers: HttpHandler[] = [
     const fits = (id: number) => (applications.find((item) => item.id === id)!.status === 'REJECTED') === (decision === 'REJECTION')
     const queued = applicationIds.filter(fits)
     queued.forEach((id) => log(decision, id))
-    return ok({ queued: queued.length, skipped: applicationIds.filter((id) => !fits(id)).map((id) => ({ id, reason: 'The stage does not match the decision' })) })
+    return ok({ queued: queued.length, skipped: applicationIds.filter((id) => !fits(id)).map((id) => ({ id, reason: 'Candidate is not rejected' })) })
   }),
   http.post(`${API}/notifications/interview-results`, async ({ request }) => {
     const { interviewIds } = (await request.json()) as { interviewIds: number[] }
@@ -110,7 +110,7 @@ export const notificationHandlers: HttpHandler[] = [
       applicationCode: 'APP-2026-00003',
       candidateName: 'Candidate Three',
       jobTitle: 'Senior Java Developer',
-      stageName: 'CV passed',
+      stageName: 'CV Passed',
       skills: ['Java', 'React'],
       experience: ['Software Developer, 2022 - Present'],
       expiresAt: daysFromNow(3),
@@ -121,7 +121,7 @@ export const notificationHandlers: HttpHandler[] = [
   }),
   http.post(`${API}/public/hm-actions/:token`, async ({ request }) => {
     const { decision, comment } = (await request.json()) as { decision: string; comment?: string }
-    if (decision === 'REJECT' && !comment) return fail(400, 'A reason is required to reject.')
+    if (decision === 'REJECT' && !comment) return fail(400, 'A comment is required to reject the candidate')
     hmDecision = decision
     return ok(null)
   }),

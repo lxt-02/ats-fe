@@ -12,6 +12,6 @@ interface LoadedProps<T> {
 /** Shows the children once their data is there. */
 export function Loaded<T>({ query, noun, children }: LoadedProps<T>) {
   if (query.data !== undefined) return children(query.data)
-  if (query.error) return <ErrorState title={`The ${noun} could not be loaded`} error={query.error} onRetry={query.refetch} />
+  if (query.error) return <ErrorState title={`Không tải được ${noun}`} error={query.error} onRetry={query.refetch} />
   return <Skeleton className="h-80" />
 }

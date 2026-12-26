@@ -42,7 +42,7 @@ export function DataTable<T>({ columns, query, rowKey, noun, empty, onPage, sele
   const selectable = selection && rows ? rows.filter((row) => !selection.disabled?.(row)).map((row) => Number(rowKey(row))) : []
   const chosen = selectable.filter((id) => selection?.selected.includes(id))
 
-  if (error && !rows) return <Card><ErrorState title={`The ${noun} could not be loaded`} error={error} onRetry={query.refetch} /></Card>
+  if (error && !rows) return <Card><ErrorState title={`Không tải được ${noun}`} error={error} onRetry={query.refetch} /></Card>
   if (rows?.length === 0) return <Card><EmptyState icon={empty.icon ?? Inbox} title={empty.title}>{empty.text}</EmptyState></Card>
   return (
     <Card>
@@ -53,7 +53,7 @@ export function DataTable<T>({ columns, query, rowKey, noun, empty, onPage, sele
               {selection && (
                 <th scope="col" className="w-10 px-4 py-3">
                   <Checkbox
-                    aria-label="Select all"
+                    aria-label="Chọn tất cả"
                     disabled={selectable.length === 0}
                     checked={chosen.length > 0 && (chosen.length === selectable.length || 'indeterminate')}
                     onCheckedChange={(checked) => selection.onChange(checked === true ? selectable : [])}
@@ -76,7 +76,7 @@ export function DataTable<T>({ columns, query, rowKey, noun, empty, onPage, sele
                       {selection && (
                         <td className="px-4 py-3">
                           <Checkbox
-                            aria-label={`Select ${selection.label(row)}`}
+                            aria-label={`Chọn ${selection.label(row)}`}
                             disabled={selection.disabled?.(row)}
                             checked={selection.selected.includes(id)}
                             onCheckedChange={(checked) => selection.onChange(checked === true ? [...selection.selected, id] : selection.selected.filter((item) => item !== id))}

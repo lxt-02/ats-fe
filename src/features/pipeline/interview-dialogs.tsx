@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { FileDrop, FileTypeIcon } from '@/components/file-drop'
+import { DateInput, TimeInput } from '@/components/ui/date-input'
 import { Button } from '@/components/ui/button'
 import { Combobox } from '@/components/ui/combobox'
 import { Dialog } from '@/components/ui/dialog'
@@ -10,34 +11,37 @@ import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useActiveUsers } from '@/features/directory/api'
-import { fromLocalInput, toLocalInput } from '@/lib/format'
+import { businessToday, fromLocalInput, toLocalInput } from '@/lib/format'
 import { useCancelInterview, useImportResult, useInterviews, useInterviewTemplates, useReschedule, useSchedule } from './api'
 import { FormDialog } from './form-dialog'
 import type { ActionProps } from './stage-action-dialog'
 import type { Interview, Round } from './types'
 
 interface Slot {
+  /** YYYY-MM-DDTHH:mm in Vietnam; a part that is not filled in is empty. */
   time: string
   minutes: string
   location: string
 }
 
-const slotIsValid = ({ time, minutes }: Slot) => !!time && Number.isInteger(Number(minutes)) && Number(minutes) >= 15 && Number(minutes) <= 480
+const slotIsValid = ({ time, minutes }: Slot) => /^.{10}T.{5}$/.test(time) && Number.isInteger(Number(minutes)) && Number(minutes) >= 15 && Number(minutes) <= 480
 
 function SlotFields({ slot, onChange }: { slot: Slot; onChange: (slot: Slot) => void }) {
+  const [day = '', hour = ''] = slot.time.split('T')
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Time" required hint="Vietnam time (GMT+7)">
-          {(control) => (
-            <Input {...control} type="datetime-local" min={toLocalInput(new Date().toISOString())} value={slot.time} onChange={(event) => onChange({ ...slot, time: event.target.value })} />
-          )}
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Field label="Ngày" required>
+          {(control) => <DateInput {...control} min={businessToday()} value={day} onChange={(value) => onChange({ ...slot, time: `${value}T${hour}` })} />}
         </Field>
-        <Field label="Duration (minutes)" required hint="15 to 480">
+        <Field label="Giờ" required hint="Giờ Việt Nam, ví dụ 14:30">
+          {(control) => <TimeInput {...control} value={hour} onChange={(value) => onChange({ ...slot, time: `${day}T${value}` })} />}
+        </Field>
+        <Field label="Thời lượng (phút)" required hint="Từ 15 đến 480">
           {(control) => <Input {...control} type="number" min={15} max={480} step={15} value={slot.minutes} onChange={(event) => onChange({ ...slot, minutes: event.target.value })} />}
         </Field>
       </div>
-      <Field label="Location or meeting link">
+      <Field label="Địa điểm hoặc link họp">
         {(control) => <Input {...control} maxLength={500} value={slot.location} onChange={(event) => onChange({ ...slot, location: event.target.value })} />}
       </Field>
     </>
@@ -68,7 +72,7 @@ export function ScheduleDialog({ subject, onClose, round }: ActionProps & { roun
       },
       {
         onSuccess: () => {
-          toast.success('Interview scheduled.')
+          toast.success('Đã đặt lịch phỏng vấn.')
           onClose()
         },
       },
@@ -76,9 +80,9 @@ export function ScheduleDialog({ subject, onClose, round }: ActionProps & { roun
 
   return (
     <FormDialog
-      title={technical ? 'Schedule technical interview' : 'Schedule HM interview'}
-      description={`${subject.candidateName} and the interviewer are invited by email.`}
-      submitLabel="Schedule"
+      title={technical ? 'Đặt lịch phỏng vấn kỹ thuật' : 'Đặt lịch phỏng vấn trưởng bộ phận'}
+      description={`${subject.candidateName} và người phỏng vấn sẽ nhận email mời.`}
+      submitLabel="Đặt lịch"
       disabled={!slotIsValid(slot) || (technical && (!name.trim() || !email.trim()))}
       pending={schedule.isPending}
       error={schedule.error}
@@ -89,36 +93,36 @@ export function ScheduleDialog({ subject, onClose, round }: ActionProps & { roun
       {technical ? (
         <>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Interviewer name" required>
+            <Field label="Tên người phỏng vấn" required>
               {(control) => <Input {...control} maxLength={255} value={name} onChange={(event) => setName(event.target.value)} />}
             </Field>
-            <Field label="Interviewer email" required>
+            <Field label="Email người phỏng vấn" required>
               {(control) => <Input {...control} type="email" maxLength={255} value={email} onChange={(event) => setEmail(event.target.value)} />}
             </Field>
           </div>
-          <Field label="Interview Notes template">
+          <Field label="Mẫu phiếu phỏng vấn">
             {(control) => (
               <Select
                 {...control}
                 value={template}
                 onValueChange={setTemplate}
-                placeholder="Default template"
+                placeholder="Mẫu mặc định"
                 options={(templates.data ?? []).map((item) => ({ value: String(item.id), label: item.name }))}
               />
             )}
           </Field>
         </>
       ) : (
-        <Field label="Hiring manager">
+        <Field label="Trưởng bộ phận">
           {(control) => (
             <Combobox
               {...control}
               value={manager}
               onValueChange={setManager}
               options={(managers.data ?? []).map((person) => ({ value: String(person.id), label: `${person.fullName} — ${person.email}` }))}
-              placeholder="Hiring manager of the job"
-              searchPlaceholder="Search by name or email..."
-              emptyText="No active hiring manager found."
+              placeholder="Trưởng bộ phận của tin tuyển dụng"
+              searchPlaceholder="Tìm theo tên hoặc email..."
+              emptyText="Không có trưởng bộ phận nào đang hoạt động."
             />
           )}
         </Field>
@@ -136,8 +140,8 @@ export function RescheduleDialog({ interview, onClose }: { interview: Interview;
   const reschedule = useReschedule()
   return (
     <FormDialog
-      title="Reschedule interview"
-      submitLabel="Save"
+      title="Đổi lịch phỏng vấn"
+      submitLabel="Lưu"
       disabled={!slotIsValid(slot)}
       pending={reschedule.isPending}
       error={reschedule.error}
@@ -147,7 +151,7 @@ export function RescheduleDialog({ interview, onClose }: { interview: Interview;
           { id: interview.id, scheduledAt: fromLocalInput(slot.time), durationMinutes: Number(slot.minutes), location: slot.location.trim() || undefined },
           {
             onSuccess: () => {
-              toast.success('Interview rescheduled.')
+              toast.success('Đã đổi lịch phỏng vấn.')
               onClose()
             },
           },
@@ -164,8 +168,8 @@ export function CancelInterviewDialog({ interview, onClose }: { interview: Inter
   const cancel = useCancelInterview()
   return (
     <FormDialog
-      title="Cancel this interview?"
-      submitLabel="Cancel interview"
+      title="Hủy buổi phỏng vấn này?"
+      submitLabel="Hủy phỏng vấn"
       destructive
       pending={cancel.isPending}
       error={cancel.error}
@@ -175,14 +179,14 @@ export function CancelInterviewDialog({ interview, onClose }: { interview: Inter
           { id: interview.id, reason: reason.trim() || undefined },
           {
             onSuccess: () => {
-              toast.success('Interview cancelled.')
+              toast.success('Đã hủy buổi phỏng vấn.')
               onClose()
             },
           },
         )
       }
     >
-      <Field label="Reason">
+      <Field label="Lý do">
         {(control) => <Input {...control} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} />}
       </Field>
     </FormDialog>
@@ -201,12 +205,12 @@ export function ImportResultDialog({ subject, onClose }: ActionProps) {
       <Dialog
         open
         onOpenChange={(open) => !open && onClose()}
-        title="No scheduled technical interview"
-        description={`Schedule a technical interview for ${subject.candidateName} before importing its result.`}
+        title="Chưa có lịch phỏng vấn kỹ thuật"
+        description={`Hãy đặt lịch phỏng vấn kỹ thuật cho ${subject.candidateName} trước khi nhập kết quả.`}
         footer={
           <Button asChild>
             <Link to={`/applications/${subject.applicationId}`} onClick={onClose}>
-              Open application
+              Mở đơn ứng tuyển
             </Link>
           </Button>
         }
@@ -215,9 +219,9 @@ export function ImportResultDialog({ subject, onClose }: ActionProps) {
   }
   return (
     <FormDialog
-      title="Import technical interview result"
-      description={`Upload the completed Interview Notes of ${subject.candidateName}. Pass moves the candidate on, Fail rejects the candidate.`}
-      submitLabel="Import"
+      title="Nhập kết quả phỏng vấn kỹ thuật"
+      description={`Tải lên phiếu phỏng vấn đã điền của ${subject.candidateName}. Kết quả Đạt sẽ chuyển ứng viên đi tiếp, Không đạt sẽ loại ứng viên.`}
+      submitLabel="Nhập"
       disabled={!file || !interview}
       pending={importResult.isPending}
       error={importResult.error ?? interviews.error}
@@ -227,7 +231,7 @@ export function ImportResultDialog({ subject, onClose }: ActionProps) {
           { id: interview!.id, file: file! },
           {
             onSuccess: ({ notes }) => {
-              toast.success(`Result imported: ${notes?.result === 'PASS' ? 'Pass' : 'Fail'}.`)
+              toast.success(`Đã nhập kết quả: ${notes?.result === 'PASS' ? 'Đạt' : 'Không đạt'}.`)
               onClose()
             },
           },
@@ -237,7 +241,7 @@ export function ImportResultDialog({ subject, onClose }: ActionProps) {
       {interviews.isPending ? (
         <Skeleton className="h-36" />
       ) : (
-        <FileDrop title="Drop the Interview Notes here" hint="Excel (.xlsx)" accept=".xlsx" onFiles={([picked]) => setFile(picked)} />
+        <FileDrop title="Kéo thả phiếu phỏng vấn vào đây" hint="Excel (.xlsx)" accept=".xlsx" onFiles={([picked]) => setFile(picked)} />
       )}
       {file && (
         <p className="flex items-center gap-3 text-sm">

@@ -136,7 +136,7 @@ export const interviewHandlers: HttpHandler[] = [
         interviewId: null,
       })
     }
-    return ok({ openSlots: free, warning: free < applicationIds.length ? 'There are fewer open slots than candidates.' : null })
+    return ok({ openSlots: free, warning: free < applicationIds.length ? 'There are 1 open slots for 2 candidates. Some candidates may not find a time.' : null })
   }),
   http.get(`${API}/public/interview-bookings/:token`, ({ params }) => {
     const invitation = findInvitation(params.token)
@@ -150,7 +150,7 @@ export const interviewHandlers: HttpHandler[] = [
     const invitation = findInvitation(params.token)!
     const { slotId } = (await request.json()) as { slotId: number }
     const slot = slots.find((item) => item.id === slotId && item.status === 'OPEN')
-    if (!slot) return refuse('SLOT_R1', 'This time was just taken. Please choose another one.')
+    if (!slot) return refuse('SLOT_R1', 'This time has just been taken. Please choose another one.')
     const earlier = slotOf(invitation)
     const booked = { scheduledAt: slot.startsAt, durationMinutes: (Date.parse(slot.endsAt) - Date.parse(slot.startsAt)) / 60_000, location: slot.location }
     if (earlier) {

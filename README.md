@@ -32,30 +32,30 @@ Interview Notes. File mẫu để tải lên nằm trong `dev/samples`. Muốn d
 
 | Vai trò | Việc |
 |---|---|
-| Recruiter | Tạo job với hiring manager là `Local Manager`, **Save & submit** |
-| Hiring manager | Mở job, **Approve** |
-| Recruiter | **Publish** |
+| Nhân viên tuyển dụng | **Tạo tin mới** với trưởng bộ phận là `Local Manager`, bấm **Lưu và gửi duyệt** |
+| Trưởng bộ phận | Mở tin, bấm **Duyệt** |
+| Nhân viên tuyển dụng | **Đăng tin** |
 | Khách | `/careers`: nộp đơn với `cv-sample.pdf` |
-| Recruiter | `/pipeline`: đưa ứng viên tới CV passed, lên lịch phỏng vấn kỹ thuật, import `interview-notes-pass.xlsx`, lên lịch HM interview |
-| Hiring manager | Mở đơn, **Approve & assign** |
-| Recruiter | **Create offer**, **Submit for approval** |
-| Hiring manager | Menu **Offer approvals**, **Approve offer** |
-| Recruiter | **Send to candidate**, rồi **Open candidate's page (local test)** để trả lời thay ứng viên |
+| Nhân viên tuyển dụng | Mở đơn, làm theo khung **Bước tiếp theo**: chuyển tới Đạt vòng CV, đặt lịch phỏng vấn kỹ thuật, nhập kết quả bằng `interview-notes-pass.xlsx`, đặt lịch phỏng vấn trưởng bộ phận |
+| Trưởng bộ phận | Mở đơn, **Duyệt và phân phòng ban** |
+| Nhân viên tuyển dụng | **Tạo thư mời**, **Gửi duyệt** |
+| Trưởng bộ phận | Menu **Duyệt thư mời** |
+| Nhân viên tuyển dụng | **Gửi cho ứng viên**, rồi **Mở trang của ứng viên (chạy thử trên máy)** để trả lời thay ứng viên |
 
 Các phần khác để thử:
 
 | Vai trò | Việc |
 |---|---|
-| Admin | **Administration**: đổi vai trò người dùng, phòng ban, cột pipeline, giới hạn thời gian từng vòng, mẫu Interview Notes, email HR director, thời hạn giữ dữ liệu |
-| Recruiter | **Interviews › Booking slots**: mở khung giờ, mời ứng viên ở CV passed, bấm **Open booking page (local test)** để chọn giờ thay ứng viên |
-| Recruiter | **Applications**: chọn nhiều đơn rồi **Send decision**. **Interviews**: chọn buổi đã có kết quả rồi **Send results** |
-| Manager | **Reports**: lọc, xuất Excel/CSV. **Overdue**: đơn sắp hoặc đã quá hạn |
+| Quản trị viên | **Quản trị**: vai trò người dùng, phòng ban, các bước quy trình, thời hạn từng bước, phiếu phỏng vấn, email giám đốc nhân sự, thời hạn giữ dữ liệu |
+| Nhân viên tuyển dụng | **Phỏng vấn**, mục khung giờ (`/interviews/slots`): mở khung giờ, mời ứng viên ở Đạt vòng CV, bấm **Mở trang đặt lịch (chạy thử trên máy)** để chọn giờ thay ứng viên |
+| Nhân viên tuyển dụng | **Đơn ứng tuyển**: chọn nhiều đơn rồi **Gửi kết quả**. **Phỏng vấn**: chọn buổi đã có kết quả rồi **Gửi kết quả** |
+| Trưởng bộ phận | **Báo cáo**: lọc, xuất Excel/CSV. **Đơn quá hạn**: đơn sắp hoặc đã quá hạn |
 | Khách | `/register`: tạo tài khoản, rồi xem đơn ở `/my-applications` sau khi mở link xác minh trong email |
 | Khách | `/personal-data`: xin link để tải hoặc xoá dữ liệu cá nhân |
 
 - Mọi email của hệ thống nằm ở Mailpit, http://localhost:8025. Mở mail ở đó để bấm link xác minh tài khoản, đặt lại mật khẩu, dữ liệu cá
-  nhân, HR director duyệt offer (gửi tới địa chỉ khai báo ở **Administration › Offer approval**) hoặc hiring manager trả lời hồ sơ.
-- Chuông thông báo, **Email templates**, **Sent emails** và mục **Emails** của đơn cũng do notification-service trả về; service đó tắt thì
+  nhân, giám đốc nhân sự duyệt thư mời (gửi tới địa chỉ khai báo ở **Quản trị › Duyệt thư mời nhận việc**) hoặc trưởng bộ phận trả lời hồ sơ.
+- Chuông thông báo, **Mẫu email**, **Email đã gửi** và mục **Email** của đơn cũng do notification-service trả về; service đó tắt thì
   các màn khác vẫn chạy.
 - Nếu `.env` của backend đổi `ATS_JWT_SECRET` hoặc `ATS_INTERNAL_TOKEN`, chép giá trị đó sang `.env.local` ở đây rồi chạy lại.
 - `dev/local-login.ts` tự ký access token bằng secret dev. Nó chỉ chạy trong dev server, chỉ nhận backend ở localhost và không có trong bản build.
@@ -133,6 +133,7 @@ không thao tác (`src/lib/idle.ts`); ứng viên không bị giới hạn này.
 | Giao diện | Tailwind CSS 4, component kiểu shadcn/ui trên Radix UI, Lucide, Motion, Sonner |
 | Dữ liệu từ server | TanStack Query |
 | Form | React Hook Form, Zod |
+| Chọn ngày | React DayPicker |
 | Soạn mô tả công việc | Tiptap |
 | Kéo thả trên bảng pipeline | dnd kit |
 | Điều hướng | React Router |
@@ -148,16 +149,16 @@ dev/              # đăng nhập thử cho dev:local, file mẫu
 src/
 ├── app/          # router, layout, phân quyền theo màn hình
 ├── components/   # ui/ (component dùng chung), rich-text (Tiptap), chọn file, nhãn kỹ năng
-├── features/     # mỗi module một thư mục: auth, jobs, careers, candidates, pipeline,
+├── features/     # mỗi module một thư mục: overview (trang đầu của nhân viên), auth, jobs, careers, candidates, pipeline,
 │                 # offers, matching, applications, interviews, emails, notifications, sla, reports,
 │                 # account (tài khoản ứng viên), privacy, admin,
 │                 # directory (phòng ban, kỹ năng, người dùng)
-├── lib/          # api (gọi backend, refresh token), session, format
+├── lib/          # api (gọi backend, refresh token), session, format, bản dịch
 ├── mocks/        # API giả cho dev:mock và test
 └── test/
 ```
 
-Thêm màn hình mới: tạo `features/<module>`, khai báo route trong `app/router.tsx`, thêm menu trong `app/app-layout.tsx`.
+Thêm màn hình mới: tạo `features/<module>`, khai báo route trong `app/router.tsx`, thêm menu trong `app/navigation.ts`.
 
 ## Quy ước cần nhớ
 
@@ -167,6 +168,9 @@ Thêm màn hình mới: tạo `features/<module>`, khai báo route trong `app/ro
   hiện hộp thoại cho tải bản mới. 409 có `rule` (ví dụ `JOB_R10`) là vi phạm nghiệp vụ, chỉ hiện thông báo.
 - Access token chỉ giữ trong bộ nhớ, refresh token nằm trong `localStorage` và chỉ dùng được một lần, nên mọi request phải đi
   qua `lib/api.ts`.
-- Theo SRS (NFR-QA-09), portal nội bộ dùng tiếng Anh, ngày hiển thị dạng DD/MM/YYYY theo giờ Việt Nam.
+- Toàn bộ giao diện dùng tiếng Việt (khác NFR-QA-09 của SRS, theo yêu cầu của chủ dự án). Ngày hiển thị dạng DD/MM/YYYY, giờ Việt Nam.
+- Backend trả thông báo tiếng Anh; `lib/backend-messages.ts` dịch ngay khi nhận. Backend thêm câu mới thì thêm vào đó, câu chưa có sẽ hiện
+  nguyên văn. Tên các mã trạng thái, vai trò và trường dữ liệu nằm ở `lib/labels.ts`.
+- Tiêu đề và nội dung email lấy từ mẫu lưu trong backend, sửa ở **Quản trị › Mẫu email**.
 - `features/pipeline/moves.ts` chép lại luật chuyển vòng của core-service để bảng Kanban mở đúng hộp thoại hoặc báo lý do ngay.
   Backend đổi luật thì sửa cả file này; backend vẫn là nơi quyết định.

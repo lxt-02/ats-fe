@@ -1,6 +1,8 @@
 import { ExternalLink } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { FilterBar } from '@/components/ui/filter-bar'
+import { DateInput, TimeInput } from '@/components/ui/date-input'
 import { Badge, type Tone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -17,13 +19,14 @@ import { JobFilter } from '@/features/jobs/job-filter'
 import { useBoard } from '@/features/pipeline/api'
 import type { Round } from '@/features/pipeline/types'
 import { errorMessage } from '@/lib/api'
-import { businessToday, formatDate, formatDateTime, formatTime, humanize, toBusinessDate } from '@/lib/format'
+import { businessToday, formatDate, formatDateTime, formatTime, toBusinessDate } from '@/lib/format'
+import { humanize } from '@/lib/labels'
 import { useUrlFilters } from '@/lib/use-url-filters'
 import { toastError } from '@/lib/use-write'
 import { ROUNDS, useCancelSlot, useInvitations, useInvite, usePreviewSlots, usePublishSlots, useSlots, type Invitation, type SlotPreview } from './api'
 import { InterviewTabs } from './interview-tabs'
 
-const minutes = (values: number[]) => values.map((value) => ({ value: String(value), label: value === 0 ? 'None' : `${value} minutes` }))
+const minutes = (values: number[]) => values.map((value) => ({ value: String(value), label: value === 0 ? 'Không' : `${value} phút` }))
 const LENGTHS = minutes([30, 45, 60, 90])
 const BREAKS = minutes([0, 10, 15, 30])
 const ROUND_OPTIONS = Object.entries(ROUNDS).map(([value, label]) => ({ value, label }))
@@ -36,13 +39,12 @@ export function SlotsPage() {
   const round: Round = values.round === 'HIRING_MANAGER' ? 'HIRING_MANAGER' : 'TECHNICAL'
   return (
     <div className="grid grid-cols-1 gap-6">
-      <PageHeader title="Booking slots" description="Publish the times an interviewer is free, then invite candidates to choose one.">
-        <JobFilter value={jobId} onChange={(value) => set('jobId', value)} />
-        <div className="w-44">
-          <Select aria-label="Round" value={round} onValueChange={(value) => set('round', value)} options={ROUND_OPTIONS} />
-        </div>
-      </PageHeader>
+      <PageHeader title="Khung giờ đặt lịch" description="Đăng các giờ người phỏng vấn rảnh, rồi mời ứng viên tự chọn giờ." />
       <InterviewTabs />
+      <FilterBar>
+        <JobFilter value={jobId} onChange={(value) => set('jobId', value)} />
+        <Field label="Vòng">{(control) => <Select {...control} value={round} onValueChange={(value) => set('round', value)} options={ROUND_OPTIONS} />}</Field>
+      </FilterBar>
       {jobId ? (
         <div key={`${jobId}-${round}`} className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
           <Generator jobId={Number(jobId)} round={round} />
@@ -52,7 +54,7 @@ export function SlotsPage() {
           </div>
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">{jobs.data ? 'Choose a job to publish times for.' : 'Loading jobs...'}</p>
+        <p className="text-sm text-muted-foreground">{jobs.data ? 'Hãy chọn một tin tuyển dụng để đăng khung giờ.' : 'Đang tải tin tuyển dụng...'}</p>
       )}
     </div>
   )
@@ -112,7 +114,7 @@ function Generator({ jobId, round }: { jobId: number; round: Round }) {
       },
       {
         onSuccess: (slots) => {
-          toast.success(`${slots.length} ${slots.length === 1 ? 'slot' : 'slots'} published.`)
+          toast.success(`Đã đăng ${slots.length} khung giờ.`)
           preview.reset()
           setChosen([])
         },
@@ -121,7 +123,7 @@ function Generator({ jobId, round }: { jobId: number; round: Round }) {
       },
     )
 
-  const text = (field: 'name' | 'email' | 'from' | 'to' | 'dailyStart' | 'dailyEnd' | 'location', label: string, type = 'text', props = {}) => (
+  const text = (field: 'name' | 'email' | 'location', label: string, type = 'text', props = {}) => (
     <Field label={label} required>
       {(control) => <Input {...control} type={type} value={form[field]} onChange={(event) => change(field)(event.target.value)} {...props} />}
     </Field>
@@ -130,7 +132,7 @@ function Generator({ jobId, round }: { jobId: number; round: Round }) {
   const problem = publish.error ?? preview.error
 
   return (
-    <Panel title="Publish times">
+    <Panel title="1. Đăng khung giờ">
       <form
         className="grid gap-4"
         onSubmit={(event) => {
@@ -142,26 +144,34 @@ function Generator({ jobId, round }: { jobId: number; round: Round }) {
         <div className="grid gap-4 sm:grid-cols-2">
           {technical ? (
             <>
-              {text('name', 'Interviewer name', 'text', { maxLength: 255 })}
-              {text('email', 'Interviewer email', 'email', { maxLength: 255 })}
+              {text('name', 'Tên người phỏng vấn', 'text', { maxLength: 255 })}
+              {text('email', 'Email người phỏng vấn', 'email', { maxLength: 255 })}
             </>
           ) : (
-            <Field label="Interviewer" className="sm:col-span-2" hint="The hiring manager of the job">
+            <Field label="Người phỏng vấn" className="sm:col-span-2" hint="Trưởng bộ phận của tin tuyển dụng">
               {(control) => <Input {...control} readOnly value={manager ? `${manager.fullName} — ${manager.email}` : ''} />}
             </Field>
           )}
-          {text('from', 'From', 'date', { min: businessToday() })}
-          {text('to', 'To', 'date', { min: form.from })}
-          {text('dailyStart', 'Every day from (GMT+7)', 'time')}
-          {text('dailyEnd', 'Every day until (GMT+7)', 'time')}
-          <Field label="Slot length" required>
+          <Field label="Từ ngày" required>
+            {(control) => <DateInput {...control} min={businessToday()} value={form.from} onChange={change('from')} />}
+          </Field>
+          <Field label="Đến ngày" required>
+            {(control) => <DateInput {...control} min={form.from} value={form.to} onChange={change('to')} />}
+          </Field>
+          <Field label="Mỗi ngày từ" required>
+            {(control) => <TimeInput {...control} value={form.dailyStart} onChange={change('dailyStart')} />}
+          </Field>
+          <Field label="Mỗi ngày đến" required>
+            {(control) => <TimeInput {...control} value={form.dailyEnd} onChange={change('dailyEnd')} />}
+          </Field>
+          <Field label="Độ dài mỗi buổi" required>
             {(control) => <Select {...control} value={form.length} onValueChange={change('length')} options={LENGTHS} />}
           </Field>
-          <Field label="Break between slots">{(control) => <Select {...control} value={form.pause} onValueChange={change('pause')} options={BREAKS} />}</Field>
+          <Field label="Nghỉ giữa các buổi">{(control) => <Select {...control} value={form.pause} onValueChange={change('pause')} options={BREAKS} />}</Field>
         </div>
-        {text('location', 'Location or meeting link', 'text', { maxLength: 500 })}
-        <Button type="submit" variant="outline-primary" className="justify-self-start" loading={preview.isPending} disabled={!interviewerReady}>
-          Preview times
+        {text('location', 'Địa điểm hoặc link họp', 'text', { maxLength: 500 })}
+        <Button type="submit" variant="outline-primary" className="justify-self-start" loading={preview.isPending} disabled={!interviewerReady || !form.from || !form.to || !form.dailyStart || !form.dailyEnd}>
+          Xem trước khung giờ
         </Button>
       </form>
       {problem && (
@@ -171,12 +181,12 @@ function Generator({ jobId, round }: { jobId: number; round: Round }) {
       )}
       {preview.data && (
         <div className="grid gap-4 border-t pt-4">
-          {preview.data.length === 0 && <p className="text-sm text-muted-foreground">No slot fits into these times.</p>}
+          {preview.data.length === 0 && <p className="text-sm text-muted-foreground">Không có khung giờ nào vừa với thời gian này.</p>}
           <SlotChoice slots={preview.data} chosen={chosen} onChange={setChosen} />
           <Button className="justify-self-start" loading={publish.isPending} disabled={chosen.length === 0 || !form.location.trim()} onClick={publishChosen}>
-            Publish {chosen.length} {chosen.length === 1 ? 'slot' : 'slots'}
+            Đăng {chosen.length} khung giờ
           </Button>
-          {!form.location.trim() && <p className="text-xs text-muted-foreground">Enter the location or meeting link to publish.</p>}
+          {!form.location.trim() && <p className="text-xs text-muted-foreground">Nhập địa điểm hoặc link họp để đăng.</p>}
         </div>
       )}
     </Panel>
@@ -208,10 +218,10 @@ function SlotChoice({ slots, chosen, onChange }: { slots: SlotPreview[]; chosen:
 }
 
 const STATE: Record<Invitation['state'], { label: string; tone: Tone }> = {
-  WAITING: { label: 'Waiting for an answer', tone: 'info' },
-  BOOKED: { label: 'Booked', tone: 'good' },
-  EXPIRED: { label: 'Expired', tone: 'neutral' },
-  UNSUITABLE: { label: 'No time suits', tone: 'warning' },
+  WAITING: { label: 'Đang chờ trả lời', tone: 'info' },
+  BOOKED: { label: 'Đã đặt lịch', tone: 'good' },
+  EXPIRED: { label: 'Hết hạn', tone: 'neutral' },
+  UNSUITABLE: { label: 'Không giờ nào phù hợp', tone: 'warning' },
 }
 
 function InviteCandidates({ jobId, round }: { jobId: string; round: Round }) {
@@ -225,12 +235,12 @@ function InviteCandidates({ jobId, round }: { jobId: string; round: Round }) {
   const others = (invitations ?? []).filter((item) => item.state !== 'EXPIRED' && !candidates.some((card) => card.applicationId === item.applicationId))
 
   return (
-    <Panel title="Invite candidates">
+    <Panel title="2. Mời ứng viên">
       {error && <p className="text-sm text-destructive">{errorMessage(error)}</p>}
       {!board ? (
         <Skeleton className="h-20" />
       ) : candidates.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No candidate is waiting for this round. They need to be in {round === 'TECHNICAL' ? 'CV passed' : 'Technical passed'}.</p>
+        <p className="text-sm text-muted-foreground">Không có ứng viên nào đang chờ vòng này. Ứng viên cần ở bước {round === 'TECHNICAL' ? 'Đạt vòng CV' : 'Đạt kỹ thuật'}.</p>
       ) : (
         <>
           <ul className="grid gap-3">
@@ -259,8 +269,8 @@ function InviteCandidates({ jobId, round }: { jobId: string; round: Round }) {
                 { jobId: Number(jobId), round, applicationIds: selected },
                 {
                   onSuccess: ({ warning }) => {
-                    if (warning) toast.warning(`Invitations sent. ${warning}`)
-                    else toast.success('Invitations sent.')
+                    if (warning) toast.warning(`Đã gửi lời mời. ${warning}`)
+                    else toast.success('Đã gửi lời mời.')
                     setSelected([])
                   },
                   onError: toastError,
@@ -268,16 +278,16 @@ function InviteCandidates({ jobId, round }: { jobId: string; round: Round }) {
               )
             }
           >
-            Send booking invitations
+            Gửi lời mời đặt lịch
           </Button>
-          <p className="text-xs text-muted-foreground">A new invitation replaces the earlier link, which stops working.</p>
+          <p className="text-xs text-muted-foreground">Lời mời mới thay cho link cũ, link cũ sẽ ngừng hoạt động.</p>
         </>
       )}
       {others.length > 0 && (
         <ul className="grid gap-2 border-t pt-4 text-sm">
           {others.map((item) => (
             <li key={item.id} className="flex flex-wrap items-center gap-3">
-              {item.candidateName ?? 'Unnamed candidate'} <InvitationState invitation={item} />
+              {item.candidateName ?? 'Ứng viên chưa có tên'} <InvitationState invitation={item} />
             </li>
           ))}
         </ul>
@@ -291,10 +301,10 @@ function InvitationState({ invitation }: { invitation: Invitation }) {
   return (
     <>
       <Badge tone={tone}>{label}</Badge>
-      {invitation.state === 'WAITING' && <span className="text-xs text-muted-foreground">until {formatDateTime(invitation.expiresAt)}</span>}
+      {invitation.state === 'WAITING' && <span className="text-xs text-muted-foreground">đến {formatDateTime(invitation.expiresAt)}</span>}
       {invitation.state === 'WAITING' && import.meta.env.VITE_LOCAL_LOGIN && (
         <Button size="sm" variant="ghost" onClick={() => void openLocalEmailLink('booking', invitation.id)}>
-          <ExternalLink /> Open booking page (local test)
+          <ExternalLink /> Mở trang đặt lịch (chạy thử trên máy)
         </Button>
       )}
     </>
@@ -308,13 +318,13 @@ function PublishedSlots({ jobId, round }: { jobId: string; round: Round }) {
   const cancel = useCancelSlot()
   const upcoming = slots?.filter((slot) => slot.status !== 'CANCELLED' && isAhead(slot.endsAt))
   return (
-    <Panel title="Published times">
+    <Panel title="Khung giờ đã đăng">
       {error ? (
         <p className="text-sm text-destructive">{errorMessage(error)}</p>
       ) : !upcoming ? (
         <Skeleton className="h-20" />
       ) : upcoming.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No upcoming times yet.</p>
+        <p className="text-sm text-muted-foreground">Chưa có khung giờ sắp tới.</p>
       ) : (
         <ul className="grid gap-2 text-sm">
           {upcoming.map((slot) => (
@@ -325,8 +335,8 @@ function PublishedSlots({ jobId, round }: { jobId: string; round: Round }) {
               <span className="text-muted-foreground">{slot.interviewerName}</span>
               <Badge tone={slot.status === 'OPEN' ? 'info' : slot.status === 'BOOKED' ? 'good' : 'neutral'}>{humanize(slot.status)}</Badge>
               {slot.status === 'OPEN' && (
-                <Button size="sm" variant="ghost" className="ml-auto text-destructive" disabled={cancel.isPending} onClick={() => cancel.mutate(slot.id, { onSuccess: () => toast.success('Slot closed.'), onError: toastError })}>
-                  Close
+                <Button size="sm" variant="ghost" className="ml-auto text-destructive" disabled={cancel.isPending} onClick={() => cancel.mutate(slot.id, { onSuccess: () => toast.success('Đã đóng khung giờ.'), onError: toastError })}>
+                  Đóng
                 </Button>
               )}
             </li>

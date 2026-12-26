@@ -91,7 +91,7 @@ export const pipelineHandlers: HttpHandler[] = [
     }
     if (toStatus === 'HIRED') {
       const job = findJob(application.jobId)!
-      if (job.hiredCount >= job.positionsCount) return refuse('JOB_R9', `All ${job.positionsCount} openings of this job are filled.`)
+      if (job.hiredCount >= job.positionsCount) return refuse('JOB_R9', `All ${job.positionsCount} openings of this job are filled or reserved by sent offers.`)
       if (!answerSentOffer(application.id, true)) return refuse('OFFER_R10', 'There is no sent and valid offer to accept. Only Offer Declined can be recorded.')
       const hiredCount = job.hiredCount + 1
       putJob(findJob(job.id)!, { hiredCount, ...(hiredCount === job.positionsCount && { status: 'CLOSED', closedAt: now() }) })
@@ -118,7 +118,7 @@ export const pipelineHandlers: HttpHandler[] = [
   http.post(`${API}/applications/:id/hm-decision`, async ({ params, request }) => {
     const application = findApplication(params.id)
     if (!application) return notFound()
-    if (!detail(application).canDecide) return fail(403, 'Only the hiring manager of this job can decide')
+    if (!detail(application).canDecide) return fail(403, 'Only the hiring manager of this job can make this decision')
     const { decision, teamId, comment } = (await request.json()) as { decision: string; teamId?: number; comment?: string }
     const approved = decision === 'APPROVE'
     application.hiringDecision = { approved, team: departments.find((item) => item.id === teamId) ?? null, comment: comment ?? null, decidedAt: now() }
@@ -144,7 +144,7 @@ export const pipelineHandlers: HttpHandler[] = [
 
     const technical = body.round === 'TECHNICAL'
     const manager = users.find((user) => user.id === (body.hiringManagerId ?? findJob(application.jobId)!.hiringManagerId))
-    if (!technical && !manager) return fail(400, 'Choose a hiring manager for this interview.')
+    if (!technical && !manager) return fail(400, 'Choose an active hiring manager for this interview.')
     const interviewer = technical
       ? { name: body.interviewerName!, email: body.interviewerEmail!, userId: null }
       : { name: manager!.fullName, email: manager!.email, userId: manager!.id }
@@ -153,7 +153,7 @@ export const pipelineHandlers: HttpHandler[] = [
       const other = Date.parse(item.scheduledAt)
       return item.status === 'SCHEDULED' && item.interviewer.email === interviewer.email && start < other + item.durationMinutes * 60_000 && other < end
     })
-    if (busy) return refuse('INTERVIEW_R12', 'The interviewer is busy at that time. Please choose another time.')
+    if (busy) return refuse('INTERVIEW_R12', 'The interviewer is busy at 10:00. Please choose another time.')
 
     const interview: Interview = {
       id: newId(),

@@ -1,3 +1,4 @@
+import { localize } from './backend-messages'
 import { sessionStore, type AuthTokens } from './session'
 
 /** Every JSON answer of the backend (com.ats.shared.web.ApiResponse). */
@@ -42,7 +43,7 @@ export class ApiError extends Error {
 }
 
 export function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : 'Something went wrong. Please try again.'
+  return error instanceof Error ? error.message : 'Đã có lỗi xảy ra. Vui lòng thử lại.'
 }
 
 type Query = Record<string, string | number | boolean | null | undefined>
@@ -86,17 +87,17 @@ async function send(path: string, options: RequestOptions, token: string | null)
     })
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error
-    throw new ApiError(0, 'Cannot reach the server. Check your connection and try again.')
+    throw new ApiError(0, 'Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại.')
   }
 }
 
 async function parse<T>(response: Response): Promise<{ data: T; message?: string }> {
   if (response.status === 204) return { data: undefined as T }
-  const envelope = (await response.json().catch(() => null)) as Envelope<T> | null
+  const envelope = localize((await response.json().catch(() => null)) as Envelope<T> | null)
   if (!response.ok || !envelope) {
     throw new ApiError(
       response.ok ? 502 : response.status,
-      envelope?.message ?? `The server did not answer correctly (HTTP ${response.status}).`,
+      envelope?.message ?? `Máy chủ trả lời không đúng (HTTP ${response.status}).`,
       envelope?.data,
     )
   }

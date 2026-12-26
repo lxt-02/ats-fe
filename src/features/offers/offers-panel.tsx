@@ -33,18 +33,18 @@ export function OffersPanel({ application }: { application: ApplicationDetail })
   const manages = role === 'RECRUITER' && application.status === 'OFFERED'
   const newest = offers?.[0]
   return (
-    <Panel title="Offers">
+    <Panel title="Thư mời nhận việc">
       {error ? (
         <p className="text-sm text-destructive">{errorMessage(error)}</p>
       ) : !offers ? (
         <Skeleton className="h-24" />
       ) : (
         <>
-          {offers.length === 0 && <p className="text-sm text-muted-foreground">No offer yet. The candidate can be hired once an approved offer was sent.</p>}
+          {offers.length === 0 && <p className="text-sm text-muted-foreground">Chưa có thư mời. Cần gửi một thư mời đã được duyệt thì mới tuyển được ứng viên.</p>}
           {offers.map((offer) => (
             <article key={offer.id} className="grid grid-cols-1 gap-4 rounded-lg border p-4">
               <h3 className="flex flex-wrap items-center gap-2 text-sm font-medium">
-                Version {offer.versionNo} <OfferStatusBadge status={offer.status} />
+                Phiên bản {offer.versionNo} <OfferStatusBadge status={offer.status} />
               </h3>
               <OfferFacts offer={offer} />
               <div className="flex flex-wrap gap-2 empty:hidden">
@@ -55,7 +55,7 @@ export function OffersPanel({ application }: { application: ApplicationDetail })
           ))}
           {manages && !(newest && OPEN.includes(newest.status)) && (
             <Button className="justify-self-start" onClick={() => setEditing({ offer: null })}>
-              Create offer
+              Tạo thư mời
             </Button>
           )}
         </>
@@ -63,7 +63,7 @@ export function OffersPanel({ application }: { application: ApplicationDetail })
       {editing && (
         <OfferFormDialog
           applicationId={application.id}
-          candidateName={application.candidateName ?? 'this candidate'}
+          candidateName={application.candidateName ?? 'ứng viên này'}
           offer={editing.offer}
           onClose={() => setEditing(null)}
         />
@@ -87,32 +87,32 @@ function RecruiterActions({ offer, newest, onEdit }: { offer: Offer; newest: boo
     <>
       {status === 'DRAFT' && (
         <>
-          <Button size="sm" disabled={action.isPending} onClick={() => run('submit', 'Offer submitted for approval.')}>
-            Submit for approval
+          <Button size="sm" disabled={action.isPending} onClick={() => run('submit', 'Đã gửi thư mời đi duyệt.')}>
+            Gửi duyệt
           </Button>
           <Button size="sm" variant="outline" onClick={onEdit}>
-            Edit
+            Sửa
           </Button>
         </>
       )}
       {status === 'APPROVED' && (
-        <Button size="sm" disabled={action.isPending} onClick={() => run('send', 'Offer sent to the candidate.')}>
-          Send to candidate
+        <Button size="sm" disabled={action.isPending} onClick={() => run('send', 'Đã gửi thư mời cho ứng viên.')}>
+          Gửi cho ứng viên
         </Button>
       )}
       {status === 'SENT' && import.meta.env.VITE_LOCAL_LOGIN && (
         <Button size="sm" variant="outline" onClick={() => void openLocalEmailLink('offer', offer.id)}>
-          <ExternalLink /> Open candidate's page (local test)
+          <ExternalLink /> Mở trang của ứng viên (chạy thử trên máy)
         </Button>
       )}
       {revisable && (
-        <Button size="sm" variant="outline" disabled={action.isPending} onClick={() => run('revise', 'New draft created with the same terms.')}>
-          Revise
+        <Button size="sm" variant="outline" disabled={action.isPending} onClick={() => run('revise', 'Đã tạo bản nháp mới với cùng nội dung.')}>
+          Tạo bản sửa
         </Button>
       )}
       {['DRAFT', 'APPROVED', 'SENT'].includes(status) && (
         <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setWithdrawing(true)}>
-          {status === 'DRAFT' ? 'Discard' : 'Withdraw'}
+          {status === 'DRAFT' ? 'Bỏ bản nháp' : 'Thu hồi'}
         </Button>
       )}
       {withdrawing && <WithdrawDialog offer={offer} onClose={() => setWithdrawing(false)} />}
@@ -124,10 +124,10 @@ function WithdrawDialog({ offer, onClose }: { offer: Offer; onClose: () => void 
   const [reason, setReason] = useState('')
   const [closeApplication, setCloseApplication] = useState(false)
   const withdraw = useWithdrawOffer()
-  const label = offer.status === 'DRAFT' ? 'Discard' : 'Withdraw'
+  const label = offer.status === 'DRAFT' ? 'Bỏ bản nháp' : 'Thu hồi'
   return (
     <FormDialog
-      title={`${label} this offer?`}
+      title={`${label} thư mời này?`}
       submitLabel={label}
       destructive
       disabled={closeApplication && !reason.trim()}
@@ -139,15 +139,15 @@ function WithdrawDialog({ offer, onClose }: { offer: Offer; onClose: () => void 
           { id: offer.id, reason: reason.trim() || undefined, closeApplication },
           {
             onSuccess: () => {
-              toast.success(closeApplication ? 'Offer withdrawn and candidate rejected.' : 'Offer withdrawn.')
+              toast.success(closeApplication ? 'Đã thu hồi thư mời và loại ứng viên.' : 'Đã thu hồi thư mời.')
               onClose()
             },
           },
         )
       }
     >
-      <NoteField label="Reason" required={closeApplication} value={reason} onChange={setReason} />
-      <CheckboxField label="Also reject the candidate" checked={closeApplication} onCheckedChange={setCloseApplication} />
+      <NoteField label="Lý do" required={closeApplication} value={reason} onChange={setReason} />
+      <CheckboxField label="Loại luôn ứng viên này" checked={closeApplication} onCheckedChange={setCloseApplication} />
     </FormDialog>
   )
 }

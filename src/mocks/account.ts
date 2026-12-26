@@ -27,13 +27,13 @@ function addRequest(type: PrivacyRequest['type'], status: PrivacyRequest['status
 export const accountHandlers: HttpHandler[] = [
   http.post(`${API}/auth/register`, async ({ request }) => {
     const { email, fullName } = (await request.json()) as { email: string; fullName: string }
-    return email === 'one@example.com' ? fail(409, 'This email address is already registered.', { rule: 'AUTH_R1' }) : session(email, fullName)
+    return email === 'one@example.com' ? fail(409, 'Email already registered', { rule: 'AUTH_R1' }) : session(email, fullName)
   }),
   http.post(`${API}/auth/login`, async ({ request }) => {
     const { email, password } = (await request.json()) as { email: string; password: string }
-    return password === 'Correct-1' ? session(email, 'Candidate One') : fail(401, 'The email address or password is incorrect.')
+    return password === 'Correct-1' ? session(email, 'Candidate One') : fail(401, 'Invalid email or password')
   }),
-  http.post(`${API}/auth/password/forgot`, () => ok(null, 'If this address has an account, we have sent a link to it.')),
+  http.post(`${API}/auth/password/forgot`, () => ok(null, 'If an account exists for this email, a reset link has been sent.')),
   http.post(`${API}/auth/password/reset`, async ({ request }) =>
     ((await request.json()) as { token: string }).token === 'valid' ? ok(null) : fail(409, 'This link is invalid or has expired. Please request a new one.', { rule: 'AUTH_R2' }),
   ),
@@ -49,13 +49,13 @@ export const accountHandlers: HttpHandler[] = [
     ),
   ),
 
-  http.post(`${API}/public/personal-data/links`, () => ok(null, 'If we have data for this address, you will receive an email with a link.')),
+  http.post(`${API}/public/personal-data/links`, () => ok(null, 'If this email address is in our system, you will receive a link shortly.')),
   http.get(`${API}/public/personal-data/:token`, () => ok({ inTalentPool: true, linkExpiresAt: daysFromNow(1) })),
   http.post(`${API}/public/personal-data/:token/export`, () => new HttpResponse('Sample file')),
-  http.post(`${API}/public/personal-data/:token/withdraw-talent-pool`, () => ok(null, 'You will no longer get job suggestions.')),
+  http.post(`${API}/public/personal-data/:token/withdraw-talent-pool`, () => ok(null, 'We will not contact you about other jobs any more.')),
   http.post(`${API}/public/personal-data/:token/erase`, () => {
     addRequest('ERASURE', 'IN_PROGRESS')
-    return ok(null, 'Your data is being removed. We will confirm it by email.')
+    return ok(null, 'Your request is in progress. You will receive an email when your data has been removed.')
   }),
 
   http.get(`${API}/privacy/requests`, ({ request }) => ok(page(requests.filter((item) => new URL(request.url).searchParams.get('all') === 'true' || !item.finishedAt)))),

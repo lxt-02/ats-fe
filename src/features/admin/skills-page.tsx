@@ -18,29 +18,29 @@ export function SkillsPage() {
   const shown = skills.data?.filter((skill) => [skill.name, skill.category ?? '', ...skill.alternativeNames].some((text) => text.toLowerCase().includes(wanted)))
   return (
     <>
-      <PageHeader title="Skills" description="CVs are searched for these names. Add other spellings so that a skill is still found.">
+      <PageHeader title="Kỹ năng" description="Hệ thống tìm các tên này trong CV. Hãy thêm các cách viết khác để không bỏ sót.">
         <div className="w-52">
-          <Input aria-label="Search skills" placeholder="Search skills" value={keyword} onChange={(event) => setKeyword(event.target.value)} />
+          <Input aria-label="Tìm kỹ năng" placeholder="Tìm kỹ năng" value={keyword} onChange={(event) => setKeyword(event.target.value)} />
         </div>
         <Button onClick={() => setEditing('new')}>
-          <Plus /> Add skill
+          <Plus /> Thêm kỹ năng
         </Button>
       </PageHeader>
       <DataTable
         query={{ ...skills, data: shown }}
         rowKey={(skill) => skill.id}
-        noun="skills"
-        empty={{ title: 'No skills found.', text: 'Add the skills your jobs ask for.', icon: Tags }}
+        noun="kỹ năng"
+        empty={{ title: 'Không tìm thấy kỹ năng.', text: 'Hãy thêm các kỹ năng mà tin tuyển dụng cần.', icon: Tags }}
         columns={[
-          { header: 'Name', cell: (skill) => <span className="font-medium">{skill.name}</span> },
-          { header: 'Category', cell: (skill) => skill.category ?? '—' },
-          { header: 'Other names', cell: (skill) => skill.alternativeNames.join(', ') || '—' },
+          { header: 'Tên', cell: (skill) => <span className="font-medium">{skill.name}</span> },
+          { header: 'Nhóm', cell: (skill) => skill.category ?? '—' },
+          { header: 'Tên khác', cell: (skill) => skill.alternativeNames.join(', ') || '—' },
           {
-            header: 'Actions',
+            header: 'Thao tác',
             right: true,
             cell: (skill) => (
-              <Button size="sm" variant="ghost" aria-label={`Other names of ${skill.name}`} onClick={() => setEditing(skill)}>
-                Other names
+              <Button size="sm" variant="ghost" aria-label={`Tên khác của ${skill.name}`} onClick={() => setEditing(skill)}>
+                Tên khác
               </Button>
             ),
           },
@@ -58,8 +58,8 @@ function SkillDialog({ skill, onClose }: { skill: SkillDetail | null; onClose: (
   const save = useSaveSkill()
   return (
     <FormDialog
-      title={skill ? `Other names of ${skill.name}` : 'Add skill'}
-      submitLabel="Save"
+      title={skill ? `Tên khác của ${skill.name}` : 'Thêm kỹ năng'}
+      submitLabel="Lưu"
       disabled={!name.trim()}
       pending={save.isPending}
       error={save.error}
@@ -69,7 +69,7 @@ function SkillDialog({ skill, onClose }: { skill: SkillDetail | null; onClose: (
           { skill, name: name.trim(), category: category.trim() || null, names: names.split(',').map((item) => item.trim()).filter(Boolean) },
           {
             onSuccess: () => {
-              toast.success('Skill saved.')
+              toast.success('Đã lưu kỹ năng.')
               onClose()
             },
           },
@@ -78,13 +78,13 @@ function SkillDialog({ skill, onClose }: { skill: SkillDetail | null; onClose: (
     >
       {!skill && (
         <>
-          <Field label="Name" required>
+          <Field label="Tên" required>
             {(control) => <Input {...control} maxLength={150} value={name} onChange={(event) => setName(event.target.value)} />}
           </Field>
-          <Field label="Category">{(control) => <Input {...control} maxLength={150} value={category} onChange={(event) => setCategory(event.target.value)} />}</Field>
+          <Field label="Nhóm">{(control) => <Input {...control} maxLength={150} value={category} onChange={(event) => setCategory(event.target.value)} />}</Field>
         </>
       )}
-      <Field label="Other names" hint="Separate them with commas, for example: JS, ECMAScript">
+      <Field label="Tên khác" hint="Cách nhau bằng dấu phẩy, ví dụ: JS, ECMAScript">
         {(control) => <Input {...control} value={names} onChange={(event) => setNames(event.target.value)} />}
       </Field>
     </FormDialog>

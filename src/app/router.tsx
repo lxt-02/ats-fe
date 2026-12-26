@@ -7,7 +7,7 @@ import { Home, MessagePage, RequireRecruiter } from './route-guards'
 
 export const routes: RouteObject[] = [
   {
-    errorElement: <MessagePage title="Something went wrong" />,
+    errorElement: <MessagePage title="Đã có lỗi xảy ra" />,
     hydrateFallbackElement: <div />,
     children: [
       { path: '/login', element: <LoginPage /> },
@@ -39,6 +39,7 @@ export const routes: RouteObject[] = [
       {
         element: <AppLayout />,
         children: [
+          { path: '/overview', lazy: async () => ({ Component: (await import('@/features/overview/overview-page')).OverviewPage }) },
           { path: '/jobs', lazy: async () => ({ Component: (await import('@/features/jobs/job-list-page')).JobListPage }) },
           {
             element: <RequireRecruiter />,
@@ -82,7 +83,7 @@ export const routes: RouteObject[] = [
               { path: 'failed-events', lazy: async () => ({ Component: (await import('@/features/admin/failed-events-page')).FailedEventsPage }) },
             ],
           },
-          { path: '*', element: <MessagePage title="Page not found" /> },
+          { path: '*', element: <MessagePage title="Không tìm thấy trang" /> },
         ],
       },
     ],

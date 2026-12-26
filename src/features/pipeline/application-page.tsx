@@ -21,14 +21,14 @@ import type { StageAction } from './moves'
 import { NotesPanel } from './notes-panel'
 import { StageActionDialog } from './stage-action-dialog'
 import { StageBadge } from './stage-badge'
-import { STAGES, type ApplicationDetail, type Interview } from './types'
+import { STAGES, type ApplicationDetail, type Interview, type Stage } from './types'
 
 /** SCR-INTERNAL-004, with evaluation notes (SCR-NOTE-001) and interviews */
 export function ApplicationPage() {
   const id = Number(useParams().id)
   const { data: application, error, refetch } = useApplication(id)
   if (application) return <ApplicationView key={application.id} application={application} />
-  if (error) return <ErrorState title="This application could not be opened" error={error} onRetry={refetch} />
+  if (error) return <ErrorState title="Không mở được đơn này" error={error} onRetry={refetch} />
   return <Skeleton className="h-120" />
 }
 
@@ -36,13 +36,13 @@ function ApplicationView({ application }: { application: ApplicationDetail }) {
   const canManage = useSessionUser()?.role !== 'HIRING_MANAGER'
   const interviews = useInterviews(application.id)
   const [action, setAction] = useState<StageAction | null>(null)
-  const name = application.candidateName ?? 'Unnamed candidate'
+  const name = application.candidateName ?? 'Ứng viên chưa có tên'
   const { hiringDecision } = application
 
   return (
     <div className="grid grid-cols-1 gap-6">
       <Link to={`/pipeline?jobId=${application.jobId}`} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> Back to pipeline
+        <ArrowLeft className="size-4" /> Về quy trình
       </Link>
       <header className="flex flex-wrap items-center gap-5 rounded-xl border bg-card p-6 shadow-xs">
         <Avatar name={application.candidateName} seed={application.candidateId} className="size-16 text-xl" />
@@ -52,56 +52,57 @@ function ApplicationView({ application }: { application: ApplicationDetail }) {
           </h1>
           <p className="text-sm text-muted-foreground">{[application.candidateEmail, application.candidatePhone].filter(Boolean).join(' · ')}</p>
           <p className="text-xs text-muted-foreground">
-            {application.code} · Applied {formatDate(application.appliedAt)}
+            {application.code} · Nộp ngày {formatDate(application.appliedAt)}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline">
             <Link to={`/candidates/${application.candidateId}`}>
-              <User /> Profile
+              <User /> Hồ sơ ứng viên
             </Link>
           </Button>
           {application.cvId !== null && (
             <>
               <Button variant="outline" onClick={() => viewCv(application.candidateId, application.cvId!)}>
-                <Eye /> View CV
+                <Eye /> Xem CV
               </Button>
               <Button variant="outline" onClick={() => saveFile(`/candidates/${application.candidateId}/cvs/${application.cvId}/file`, 'cv')}>
-                <Download /> Download CV
+                <Download /> Tải CV
               </Button>
             </>
           )}
         </div>
       </header>
+      <NextSteps application={application} interviews={interviews.data} canManage={canManage} onAction={setAction} />
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="grid grid-cols-1 gap-6">
-          <Panel title="Application details">
+          <Panel title="Thông tin đơn">
             <dl className="grid gap-4 text-sm sm:grid-cols-2">
-              <Fact label="Applied position">
+              <Fact label="Vị trí ứng tuyển">
                 <Link to={`/jobs/${application.jobId}`} className="text-primary hover:underline">
                   {application.jobTitle}
                 </Link>
               </Fact>
-              <Fact label="Source">{sourceLabel(application.source)}</Fact>
-              {application.referralCode && <Fact label="Referral code">{application.referralCode}</Fact>}
+              <Fact label="Nguồn">{sourceLabel(application.source)}</Fact>
+              {application.referralCode && <Fact label="Mã giới thiệu">{application.referralCode}</Fact>}
               {application.transferredFromId !== null && (
-                <Fact label="Transferred from">
+                <Fact label="Chuyển từ">
                   <Link to={`/applications/${application.transferredFromId}`} className="text-primary hover:underline">
-                    Earlier application
+                    Đơn trước đó
                   </Link>
                 </Fact>
               )}
               {hiringDecision && (
-                <Fact label="Hiring manager decision">
-                  {hiringDecision.approved ? `Approved for ${hiringDecision.team?.name ?? 'a team'}` : 'Rejected'}
+                <Fact label="Quyết định của trưởng bộ phận">
+                  {hiringDecision.approved ? `Đã duyệt vào ${hiringDecision.team?.name ?? 'một phòng ban'}` : 'Đã từ chối'}
                   {hiringDecision.comment && <span className="block font-normal text-muted-foreground">{hiringDecision.comment}</span>}
                 </Fact>
               )}
             </dl>
             {application.coverLetter && (
               <div className="grid gap-1 border-t pt-4 text-sm">
-                <h3 className="text-xs text-muted-foreground">Cover letter</h3>
+                <h3 className="text-xs text-muted-foreground">Thư giới thiệu</h3>
                 <p className="whitespace-pre-line">{application.coverLetter}</p>
               </div>
             )}
@@ -111,9 +112,8 @@ function ApplicationView({ application }: { application: ApplicationDetail }) {
           <NotesPanel application={application} />
           <EmailsPanel application={application} canShare={canManage} />
         </div>
-        <Panel title="Pipeline timeline">
+        <Panel title="Lịch sử chuyển bước">
           <Timeline transitions={application.transitions} />
-          <NextSteps application={application} interviews={interviews.data} canManage={canManage} onAction={setAction} />
         </Panel>
       </div>
       {action && (
@@ -178,31 +178,94 @@ function NextSteps({ application, interviews, canManage, onAction }: NextStepsPr
   if (canManage) {
     // An interview that was cancelled leaves the candidate in the stage without one.
     if (status === 'CV_PASSED' || (status === 'TECHNICAL_INTERVIEW' && scheduled('TECHNICAL') === false)) {
-      steps.push({ label: 'Schedule technical interview', action: { type: 'schedule', round: 'TECHNICAL' } })
+      steps.push({ label: 'Đặt lịch phỏng vấn kỹ thuật', action: { type: 'schedule', round: 'TECHNICAL' } })
     }
-    if (status === 'TECHNICAL_INTERVIEW' && scheduled('TECHNICAL')) steps.push({ label: 'Import interview result', action: { type: 'import-result' } })
+    if (status === 'TECHNICAL_INTERVIEW' && scheduled('TECHNICAL')) steps.push({ label: 'Nhập kết quả phỏng vấn', action: { type: 'import-result' } })
     if (status === 'TECH_PASSED' || (status === 'HM_INTERVIEW' && scheduled('HIRING_MANAGER') === false)) {
-      steps.push({ label: 'Schedule HM interview', action: { type: 'schedule', round: 'HIRING_MANAGER' } })
+      steps.push({ label: 'Đặt lịch phỏng vấn trưởng bộ phận', action: { type: 'schedule', round: 'HIRING_MANAGER' } })
     }
   }
   for (const to of allowedMoves) {
-    if (to !== 'REJECTED') steps.push({ label: `Move to ${STAGES[to]}`, action: { type: 'move', to }, look: to === 'HIRED' || to === 'OFFER_DECLINED' ? 'outline' : undefined })
+    if (to !== 'REJECTED') steps.push({ label: `Chuyển sang ${STAGES[to]}`, action: { type: 'move', to }, look: to === 'HIRED' || to === 'OFFER_DECLINED' ? 'outline' : undefined })
   }
-  if (application.canDecide) steps.push({ label: 'Approve & assign', action: { type: 'approve' }, look: 'success' })
-  if (application.canTransfer) steps.push({ label: 'Transfer to another job', action: { type: 'transfer' }, look: 'outline' })
-  if (application.canReopen) steps.push({ label: 'Reopen', action: { type: 'reopen' }, look: 'outline' })
-  if (allowedMoves.includes('REJECTED')) steps.push({ label: 'Reject', action: { type: 'move', to: 'REJECTED' }, look: 'danger' })
-  if (application.canDecide) steps.push({ label: 'Reject', action: { type: 'decline' }, look: 'danger' })
+  if (application.canDecide) steps.push({ label: 'Duyệt và phân phòng ban', action: { type: 'approve' }, look: 'success' })
+  if (application.canTransfer) steps.push({ label: 'Chuyển sang tin khác', action: { type: 'transfer' }, look: 'outline' })
+  if (application.canReopen) steps.push({ label: 'Mở lại đơn', action: { type: 'reopen' }, look: 'outline' })
+  if (allowedMoves.includes('REJECTED')) steps.push({ label: 'Loại', action: { type: 'move', to: 'REJECTED' }, look: 'danger' })
+  if (application.canDecide) steps.push({ label: 'Loại', action: { type: 'decline' }, look: 'danger' })
 
-  if (steps.length === 0) return null
+  const primary = steps.findIndex((step) => !step.look || step.look === 'success')
   return (
-    <div className="grid gap-2 border-t pt-4">
-      <h3 className="text-xs text-muted-foreground">Next steps</h3>
-      {steps.map(({ label, action, look }) => (
-        <Button key={label} variant={look === 'danger' ? 'outline' : look} className={cn(look === 'danger' && 'text-destructive')} onClick={() => onAction(action)}>
-          {label}
-        </Button>
+    <section aria-labelledby="next-step" className="grid gap-5 rounded-xl border bg-card p-6 shadow-xs">
+      <Progress status={status} transitions={application.transitions} />
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-lg bg-secondary/60 px-4 py-3">
+        <div className="min-w-0 flex-1 basis-72">
+          <h2 id="next-step" className="text-sm font-semibold">
+            Bước tiếp theo
+          </h2>
+          <p className="text-sm text-muted-foreground">{advice(application, canManage, !!scheduled('TECHNICAL'), !!scheduled('HIRING_MANAGER'))}</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {steps.map(({ label, action, look }, index) => (
+            <Button
+              key={label}
+              variant={index === primary ? (look as 'success' | undefined) : 'outline'}
+              className={cn(look === 'danger' && 'text-destructive')}
+              onClick={() => onAction(action)}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** One sentence on what is expected now, for the person who is looking. */
+function advice({ status, canDecide }: ApplicationDetail, canManage: boolean, technicalSet: boolean, managerSet: boolean): string {
+  switch (status) {
+    case 'NEW':
+      return canManage ? 'Đơn mới. Bấm chuyển sang Sàng lọc CV khi bạn bắt đầu xem.' : 'Nhân viên tuyển dụng sẽ xem đơn này trước.'
+    case 'CV_SCREENING':
+      return canManage ? 'Đọc CV, rồi cho ứng viên đi tiếp hoặc loại.' : 'Nhân viên tuyển dụng đang xem CV.'
+    case 'CV_PASSED':
+      return canManage ? 'CV đạt. Hãy đặt lịch phỏng vấn kỹ thuật.' : 'Đang chờ đặt lịch phỏng vấn kỹ thuật.'
+    case 'TECHNICAL_INTERVIEW':
+      if (!canManage) return 'Đang phỏng vấn kỹ thuật.'
+      return technicalSet ? 'Sau buổi phỏng vấn, nhập phiếu kết quả để ứng viên đi tiếp.' : 'Buổi phỏng vấn đã hủy hoặc chưa có. Hãy đặt lịch lại.'
+    case 'TECH_PASSED':
+      return canManage ? 'Đạt kỹ thuật. Hãy đặt lịch phỏng vấn với trưởng bộ phận.' : 'Đang chờ đặt lịch phỏng vấn với bạn.'
+    case 'HM_INTERVIEW':
+      if (canDecide) return 'Sau buổi phỏng vấn, hãy duyệt và chọn phòng ban, hoặc loại ứng viên.'
+      return managerSet ? 'Đang chờ trưởng bộ phận quyết định sau buổi phỏng vấn.' : 'Chưa có lịch phỏng vấn với trưởng bộ phận.'
+    case 'OFFERED':
+      return canManage ? 'Tạo và gửi thư mời ở mục Thư mời nhận việc bên dưới.' : 'Nhân viên tuyển dụng đang làm thư mời nhận việc.'
+    case 'HIRED':
+      return 'Ứng viên đã nhận việc. Không còn việc nào ở đơn này.'
+    case 'OFFER_DECLINED':
+      return 'Ứng viên đã từ chối nhận việc.'
+    case 'TRANSFERRED':
+      return 'Đơn này đã được chuyển sang tin khác.'
+    case 'REJECTED':
+      return 'Ứng viên đã bị loại.'
+  }
+}
+
+const PATH: Stage[] = ['NEW', 'CV_SCREENING', 'CV_PASSED', 'TECHNICAL_INTERVIEW', 'TECH_PASSED', 'HM_INTERVIEW', 'OFFERED', 'HIRED']
+
+/** Where the application is on the way to being hired. A closed one stays at the last stage it reached. */
+function Progress({ status, transitions }: Pick<ApplicationDetail, 'status' | 'transitions'>) {
+  const open = PATH.includes(status)
+  const reached = open ? PATH.indexOf(status) : Math.max(0, ...transitions.map((step) => PATH.indexOf(step.toStatus)))
+  return (
+    <ol aria-label="Tiến trình" className="grid grid-cols-8 gap-1">
+      {PATH.map((stage, index) => (
+        <li key={stage} aria-current={open && index === reached ? 'step' : undefined} className="grid content-start gap-1.5">
+          <span aria-hidden className={cn('h-1.5 rounded-full', index > reached ? 'bg-slate-200' : !open ? 'bg-slate-400' : index === reached ? 'bg-primary' : 'bg-emerald-600')} />
+          <span className={cn('hidden text-xs sm:block', open && index === reached ? 'font-semibold text-primary' : index <= reached ? 'text-foreground' : 'text-muted-foreground')}>{STAGES[stage]}</span>
+        </li>
       ))}
-    </div>
+    </ol>
   )
 }

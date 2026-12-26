@@ -21,17 +21,17 @@ export function RequestDataLinkPage() {
   const send = useRequestDataLink()
   const { register, handleSubmit, formState } = useForm({ resolver: zodResolver(z.object({ email })), defaultValues: { email: '' } })
   return (
-    <AccountCard title="My personal data" description="Get a copy of the data from your applications, or have it removed. We email you a link to confirm that the address is yours.">
+    <AccountCard title="Dữ liệu cá nhân của tôi" description="Nhận bản sao dữ liệu trong các đơn của bạn, hoặc yêu cầu xóa. Chúng tôi gửi link qua email để xác nhận địa chỉ là của bạn.">
       {send.data ? (
         <p role="status">{send.data.message}</p>
       ) : (
         <form noValidate className="grid gap-4" onSubmit={handleSubmit((values) => send.mutate(values.email))}>
-          <Field label="Email address of your application" error={formState.errors.email?.message}>
+          <Field label="Địa chỉ email trong đơn ứng tuyển" error={formState.errors.email?.message}>
             {(control) => <Input {...control} {...register('email')} type="email" autoComplete="email" />}
           </Field>
           {send.error && <FormProblem>{errorMessage(send.error)}</FormProblem>}
           <Button type="submit" loading={send.isPending}>
-            Send link
+            Gửi link
           </Button>
         </form>
       )}
@@ -49,10 +49,10 @@ export function PersonalDataPage() {
 
   if (error) {
     return (
-      <AccountCard title="My personal data">
+      <AccountCard title="Dữ liệu cá nhân của tôi">
         <FormProblem>{errorMessage(error)}</FormProblem>
         <Button asChild className="justify-self-start">
-          <Link to="/personal-data">Request a new link</Link>
+          <Link to="/personal-data">Lấy link mới</Link>
         </Button>
       </AccountCard>
     )
@@ -60,39 +60,39 @@ export function PersonalDataPage() {
   if (!data) return <Skeleton className="mx-auto my-14 h-64 max-w-md" />
   if (action.data || exported) {
     return (
-      <AccountCard title="My personal data">
-        <p role="status">{action.data?.message ?? 'Your download has started. This link cannot be used again.'}</p>
+      <AccountCard title="Dữ liệu cá nhân của tôi">
+        <p role="status">{action.data?.message ?? 'Đang tải file về. Link này không dùng lại được nữa.'}</p>
       </AccountCard>
     )
   }
   const erasing = dialog === 'erase'
   return (
-    <AccountCard title="My personal data" description={`Choose one option. The link works once, until ${formatDateTime(data.linkExpiresAt)} (GMT+7).`}>
-      <Choice title="Get a copy" text="Download everything we store about you as a ZIP file.">
+    <AccountCard title="Dữ liệu cá nhân của tôi" description={`Hãy chọn một mục. Link dùng được một lần, đến ${formatDateTime(data.linkExpiresAt)} (giờ Việt Nam).`}>
+      <Choice title="Nhận bản sao" text="Tải mọi dữ liệu chúng tôi lưu về bạn trong một file ZIP.">
         <Button
           variant="outline"
           onClick={() => void saveFile(`/public/personal-data/${token}/export`, 'personal-data.zip', { method: 'POST', anonymous: true }).then(setExported)}
         >
-          <Download /> Download
+          <Download /> Tải về
         </Button>
       </Choice>
       {data.inTalentPool && (
-        <Choice title="Stop job suggestions" text="We no longer contact you about other jobs. Your current applications go on.">
+        <Choice title="Ngừng gợi ý việc làm" text="Chúng tôi không liên hệ bạn về công việc khác nữa. Các đơn hiện tại vẫn tiếp tục.">
           <Button variant="outline" onClick={() => setDialog('withdraw-talent-pool')}>
-            Withdraw consent
+            Rút lại đồng ý
           </Button>
         </Choice>
       )}
-      <Choice title="Remove my data" text="Your open applications end, and your name, contact details and CV are removed for good.">
+      <Choice title="Xóa dữ liệu của tôi" text="Các đơn đang mở sẽ kết thúc; tên, thông tin liên hệ và CV của bạn bị xóa vĩnh viễn.">
         <Button variant="outline" className="text-destructive" onClick={() => setDialog('erase')}>
-          Remove my data
+          Xóa dữ liệu của tôi
         </Button>
       </Choice>
       {dialog && (
         <FormDialog
-          title={erasing ? 'Remove your data?' : 'Stop job suggestions?'}
-          description={erasing ? 'Your open applications and offers end. This cannot be undone.' : undefined}
-          submitLabel={erasing ? 'Remove my data' : 'Withdraw consent'}
+          title={erasing ? 'Xóa dữ liệu của bạn?' : 'Ngừng gợi ý việc làm?'}
+          description={erasing ? 'Các đơn và thư mời đang mở sẽ kết thúc. Việc này không hoàn tác được.' : undefined}
+          submitLabel={erasing ? 'Xóa dữ liệu của tôi' : 'Rút lại đồng ý'}
           destructive={erasing}
           pending={action.isPending}
           error={action.error}

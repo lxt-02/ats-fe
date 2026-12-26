@@ -63,7 +63,7 @@ export const careerHandlers: HttpHandler[] = [
   http.post(`${API}/public/jobs/:id/applications`, async ({ params, request }) => {
     const form = await request.formData()
     const text = (name: string) => (form.get(name) as string | null) || null
-    if (text('privacyConsent') !== 'true') return fail(400, 'Please agree to the privacy notice.', { rule: 'PRIVACY_R1' })
+    if (text('privacyConsent') !== 'true') return fail(400, 'Agreement to the privacy notice is required.', { rule: 'PRIVACY_R1' })
     const jobId = Number(params.id)
     const email = text('email')!.toLowerCase()
     const known = candidates.find((item) => item.email === email)
@@ -76,7 +76,7 @@ export const careerHandlers: HttpHandler[] = [
     const { code } = addApplication(id, jobId, candidate.id, 'NEW', text('source'), { coverLetter: text('coverLetter'), referralCode: text('referralCode'), appliedAt: now() })
     return ok({ applicationId: id, applicationCode: code }, undefined, 201)
   }),
-  http.post(`${API}/public/job-alerts`, () => ok(null, 'Please check your email and confirm that you want these messages.', 202)),
+  http.post(`${API}/public/job-alerts`, () => ok(null, 'Please check your inbox and confirm your email address.', 202)),
   http.get(`${API}/public/job-alerts/:token`, () => ok({ email: 'candidate@example.com', keyword: 'engineer', departmentName: 'Engineering', location: null, active: alertConfirmed })),
   http.post(`${API}/public/job-alerts/:token/confirm`, () => {
     alertConfirmed = true

@@ -18,20 +18,20 @@ export function ForgotPasswordPage() {
   const { register, handleSubmit, formState } = useForm({ resolver: zodResolver(z.object({ email })), defaultValues: { email: '' } })
   if (forgot.data) {
     return (
-      <AccountCard title="Check your email">
-        <p role="status">{forgot.data.message ?? 'If there is an account with this address, you will receive a link shortly.'}</p>
+      <AccountCard title="Hãy kiểm tra email">
+        <p role="status">{forgot.data.message ?? 'Nếu địa chỉ này có tài khoản, bạn sẽ sớm nhận được một link.'}</p>
       </AccountCard>
     )
   }
   return (
-    <AccountCard title="Reset your password" description="We email you a link that works for 30 minutes.">
+    <AccountCard title="Đặt lại mật khẩu" description="Chúng tôi sẽ gửi cho bạn một link có hiệu lực trong 30 phút.">
       <form noValidate className="grid gap-4" onSubmit={handleSubmit((values) => forgot.mutate(values.email))}>
-        <Field label="Email address" error={formState.errors.email?.message}>
+        <Field label="Địa chỉ email" error={formState.errors.email?.message}>
           {(control) => <Input {...control} {...register('email')} type="email" autoComplete="email" />}
         </Field>
         {forgot.error && <FormProblem>{errorMessage(forgot.error)}</FormProblem>}
         <Button type="submit" loading={forgot.isPending}>
-          Send link
+          Gửi link
         </Button>
       </form>
     </AccountCard>
@@ -40,7 +40,7 @@ export function ForgotPasswordPage() {
 
 const resetSchema = z
   .object({ password, repeat: z.string() })
-  .refine((values) => values.password === values.repeat, { path: ['repeat'], message: 'The passwords are not the same' })
+  .refine((values) => values.password === values.repeat, { path: ['repeat'], message: 'Hai mật khẩu không giống nhau' })
 
 export function ResetPasswordPage() {
   const token = useSearchParams()[0].get('token') ?? ''
@@ -49,7 +49,7 @@ export function ResetPasswordPage() {
   const { register, handleSubmit, formState } = useForm({ resolver: zodResolver(resetSchema), defaultValues: { password: '', repeat: '' } })
   const { errors } = formState
   return (
-    <AccountCard title="Choose a new password">
+    <AccountCard title="Đặt mật khẩu mới">
       <form
         noValidate
         className="grid gap-4"
@@ -58,29 +58,29 @@ export function ResetPasswordPage() {
             { token, newPassword: values.password },
             {
               onSuccess: () => {
-                toast.success('Your password was changed. Please sign in.')
+                toast.success('Đã đổi mật khẩu. Mời bạn đăng nhập.')
                 void navigate('/sign-in')
               },
             },
           ),
         )}
       >
-        <Field label="New password" required hint={PASSWORD_HINT} error={errors.password?.message}>
+        <Field label="Mật khẩu mới" required hint={PASSWORD_HINT} error={errors.password?.message}>
           {(control) => <Input {...control} {...register('password')} type="password" autoComplete="new-password" />}
         </Field>
-        <Field label="Repeat the password" required error={errors.repeat?.message}>
+        <Field label="Nhập lại mật khẩu" required error={errors.repeat?.message}>
           {(control) => <Input {...control} {...register('repeat')} type="password" autoComplete="new-password" />}
         </Field>
         {reset.error && (
           <FormProblem>
             {errorMessage(reset.error)}{' '}
             <Link to="/forgot-password" className="underline">
-              Request a new link
+              Lấy link mới
             </Link>
           </FormProblem>
         )}
         <Button type="submit" loading={reset.isPending}>
-          Change password
+          Đổi mật khẩu
         </Button>
       </form>
     </AccountCard>
@@ -92,19 +92,19 @@ export function VerifyEmailPage() {
   const { data, error } = useVerifyEmail(token)
   if (data) {
     return (
-      <AccountCard title="Your email address is confirmed">
+      <AccountCard title="Đã xác nhận địa chỉ email">
         <Button asChild className="justify-self-start">
-          <Link to="/my-applications">See my applications</Link>
+          <Link to="/my-applications">Xem các đơn của tôi</Link>
         </Button>
       </AccountCard>
     )
   }
   if (error || !token) {
     return (
-      <AccountCard title="This link does not work" description="It may have been used already or be too old. Sign in to request a new one.">
-        <FormProblem>{error ? errorMessage(error) : 'The link is incomplete.'}</FormProblem>
+      <AccountCard title="Link này không dùng được" description="Link có thể đã được dùng hoặc đã hết hạn. Hãy đăng nhập để lấy link mới.">
+        <FormProblem>{error ? errorMessage(error) : 'Link bị thiếu một phần.'}</FormProblem>
         <Button asChild variant="outline" className="justify-self-start">
-          <Link to="/my-applications">Go to my applications</Link>
+          <Link to="/my-applications">Đến các đơn của tôi</Link>
         </Button>
       </AccountCard>
     )

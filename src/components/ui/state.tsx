@@ -21,7 +21,7 @@ export function ErrorState({ title, error, onRetry, children }: { title: string;
       <p className="text-sm text-muted-foreground">{errorMessage(error)}</p>
       {onRetry && (
         <Button variant="outline" onClick={onRetry}>
-          Try again
+          Thử lại
         </Button>
       )}
       {children}

@@ -20,5 +20,11 @@ export function useUrlFilters<K extends string>(...names: K[]) {
       next.set('page', String(page))
       return next
     })
-  return { values, set, page: Math.max(1, Math.trunc(Number(params.get('page'))) || 1), setPage }
+  const clear = () =>
+    setParams((current) => {
+      const next = new URLSearchParams(current)
+      for (const name of [...names, 'page']) next.delete(name)
+      return next
+    })
+  return { values, set, clear: Object.values(values).some(Boolean) && clear, page: Math.max(1, Math.trunc(Number(params.get('page'))) || 1), setPage }
 }

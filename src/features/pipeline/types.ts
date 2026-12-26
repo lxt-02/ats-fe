@@ -1,17 +1,17 @@
 /** Shapes of core-service's candidate pipeline and interview modules. */
 
 export const STAGES = {
-  NEW: 'New',
-  CV_SCREENING: 'CV screening',
-  CV_PASSED: 'CV passed',
-  TECHNICAL_INTERVIEW: 'Technical interview',
-  TECH_PASSED: 'Technical passed',
-  HM_INTERVIEW: 'HM interview',
-  OFFERED: 'Offered',
-  HIRED: 'Hired',
-  OFFER_DECLINED: 'Offer declined',
-  TRANSFERRED: 'Transferred',
-  REJECTED: 'Rejected',
+  NEW: 'Mới',
+  CV_SCREENING: 'Sàng lọc CV',
+  CV_PASSED: 'Đạt vòng CV',
+  TECHNICAL_INTERVIEW: 'Phỏng vấn kỹ thuật',
+  TECH_PASSED: 'Đạt kỹ thuật',
+  HM_INTERVIEW: 'PV trưởng bộ phận',
+  OFFERED: 'Mời nhận việc',
+  HIRED: 'Đã tuyển',
+  OFFER_DECLINED: 'Từ chối nhận việc',
+  TRANSFERRED: 'Đã chuyển tin',
+  REJECTED: 'Đã loại',
 } as const
 
 export type Stage = keyof typeof STAGES

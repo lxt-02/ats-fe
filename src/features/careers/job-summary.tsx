@@ -4,15 +4,16 @@ import { Link } from 'react-router'
 import { SkillChips } from '@/components/skill-chips'
 import { Button } from '@/components/ui/button'
 import { ErrorState } from '@/components/ui/state'
-import { formatDate, formatSalary, humanize } from '@/lib/format'
+import { formatDate, formatSalary } from '@/lib/format'
+import { humanize } from '@/lib/labels'
 import { cn } from '@/lib/utils'
 import type { CareerJob } from './api'
 
 export function JobUnavailable({ error }: { error: unknown }) {
   return (
-    <ErrorState title="This position is not available" error={error}>
+    <ErrorState title="Vị trí này không còn" error={error}>
       <Button asChild variant="outline">
-        <Link to="/careers">See open positions</Link>
+        <Link to="/careers">Xem việc đang tuyển</Link>
       </Button>
     </ErrorState>
   )
@@ -29,7 +30,7 @@ export function JobSummary({ job, children }: { job: CareerJob; children?: React
       {salary && <Line icon={Wallet}>{salary}</Line>}
       {job.deadline && (
         <Line icon={CalendarDays} className={cn(job.deadlineApproaching && 'font-medium text-destructive')}>
-          Deadline: {formatDate(job.deadline)}
+          Hạn nộp: {formatDate(job.deadline)}
         </Line>
       )}
       {job.skills.length > 0 && <SkillChips skills={job.skills} />}

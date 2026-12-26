@@ -14,18 +14,18 @@ export function CareerJobPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <Link to="/careers" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> Back to jobs
+        <ArrowLeft className="size-4" /> Về danh sách việc làm
       </Link>
       <h1 className="mt-4 text-3xl font-bold tracking-tight text-balance">{job.title}</h1>
       <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <Panel title="Job description">{job.description && <RichTextView html={job.description} />}</Panel>
+        <Panel title="Mô tả công việc">{job.description && <RichTextView html={job.description} />}</Panel>
         <JobSummary job={job}>
           {job.acceptingApplications ? (
             <Button asChild className="w-full">
-              <Link to={`/careers/${job.id}/apply`}>Apply now</Link>
+              <Link to={`/careers/${job.id}/apply`}>Ứng tuyển ngay</Link>
             </Button>
           ) : (
-            <p className="rounded-md bg-muted p-3 text-sm">This position is no longer accepting applications.</p>
+            <p className="rounded-md bg-muted p-3 text-sm">Vị trí này không còn nhận đơn.</p>
           )}
         </JobSummary>
       </div>

@@ -39,7 +39,7 @@ export function FileDrop({ id, title, hint, accept, multiple, invalid, described
       <CloudUpload className="size-8 text-primary" />
       <p className="font-medium">{title}</p>
       <Button variant="outline-primary" size="sm" onClick={() => input.current?.click()}>
-        Browse files
+        Chọn file
       </Button>
       <input
         ref={input}

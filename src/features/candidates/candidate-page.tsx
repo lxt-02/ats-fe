@@ -24,7 +24,7 @@ import { ProfileForm } from './profile-form'
 export function CandidatePage() {
   const { data: candidate, error, refetch } = useCandidate(Number(useParams().id))
   if (candidate) return <CandidateView key={candidate.id} candidate={candidate} />
-  if (error) return <ErrorState title="This candidate could not be opened" error={error} onRetry={refetch} />
+  if (error) return <ErrorState title="Không mở được ứng viên này" error={error} onRetry={refetch} />
   return <Skeleton className="h-120" />
 }
 
@@ -36,19 +36,19 @@ function CandidateView({ candidate }: { candidate: Candidate }) {
     <div className="grid grid-cols-1 gap-6">
       {canManage && (
         <Link to="/candidates" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="size-4" /> Back to candidates
+          <ArrowLeft className="size-4" /> Về danh sách ứng viên
         </Link>
       )}
       <header className="flex flex-wrap items-center gap-5 rounded-xl border bg-card p-6 shadow-xs">
         <Avatar name={candidate.fullName} seed={candidate.id} className="size-16 text-xl" />
         <div className="grid min-w-0 flex-1 basis-44 gap-1 break-words">
-          <h1 className="text-2xl font-semibold tracking-tight">{candidate.fullName ?? 'Unnamed candidate'}</h1>
-          <p className="text-sm text-muted-foreground">{[candidate.email, candidate.phone].filter(Boolean).join(' · ') || 'No contact details yet'}</p>
-          {candidate.source && <p className="text-xs text-muted-foreground">Source: {sourceLabel(candidate.source)}</p>}
+          <h1 className="text-2xl font-semibold tracking-tight">{candidate.fullName ?? 'Ứng viên chưa có tên'}</h1>
+          <p className="text-sm text-muted-foreground">{[candidate.email, candidate.phone].filter(Boolean).join(' · ') || 'Chưa có thông tin liên hệ'}</p>
+          {candidate.source && <p className="text-xs text-muted-foreground">Nguồn: {sourceLabel(candidate.source)}</p>}
         </div>
         {canManage && !editing && (
           <Button variant="outline" onClick={() => setEditing(true)}>
-            <Pencil /> Edit profile
+            <Pencil /> Sửa hồ sơ
           </Button>
         )}
       </header>
@@ -56,9 +56,9 @@ function CandidateView({ candidate }: { candidate: Candidate }) {
         <p className="flex gap-2 rounded-md bg-amber-50 p-3 text-sm text-amber-900">
           <TriangleAlert className="size-4 shrink-0 translate-y-0.5" />
           <span>
-            This looks like the same person as{' '}
+            Người này có vẻ trùng với{' '}
             <Link to={`/candidates/${candidate.duplicateOfId}`} className="font-medium underline">
-              an earlier candidate
+              một ứng viên đã có
             </Link>
             .
           </span>
@@ -69,15 +69,15 @@ function CandidateView({ candidate }: { candidate: Candidate }) {
         {editing ? (
           <ProfileForm candidate={candidate} onDone={() => setEditing(false)} />
         ) : (
-          <Panel title="Skills & experience">
+          <Panel title="Kỹ năng và kinh nghiệm">
             <SkillChips skills={candidate.skills.map((skill) => skill.name)} />
-            <Lines title="Work experience" lines={parsed?.experience} />
-            <Lines title="Education" lines={parsed?.education} />
+            <Lines title="Kinh nghiệm làm việc" lines={parsed?.experience} />
+            <Lines title="Học vấn" lines={parsed?.education} />
           </Panel>
         )}
         <div className="grid grid-cols-1 gap-6">
-          <Panel title="Applications">
-            {candidate.applications.length === 0 && <p className="text-sm text-muted-foreground">Not in any pipeline.</p>}
+          <Panel title="Đơn ứng tuyển">
+            {candidate.applications.length === 0 && <p className="text-sm text-muted-foreground">Chưa ứng tuyển vị trí nào.</p>}
             <ul className="divide-y text-sm">
               {candidate.applications.map((application) => (
                 <li key={application.id} className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0">
@@ -86,7 +86,7 @@ function CandidateView({ candidate }: { candidate: Candidate }) {
                       {application.jobTitle}
                     </Link>
                     <p className="text-xs text-muted-foreground">
-                      {application.code} · Applied {formatDate(application.appliedAt)}
+                      {application.code} · Nộp ngày {formatDate(application.appliedAt)}
                     </p>
                   </div>
                   <StageBadge stage={application.status} />
@@ -94,8 +94,8 @@ function CandidateView({ candidate }: { candidate: Candidate }) {
               ))}
             </ul>
           </Panel>
-          <Panel title="CVs">
-            {candidate.cvs.length === 0 && <p className="text-sm text-muted-foreground">No CV.</p>}
+          <Panel title="CV">
+            {candidate.cvs.length === 0 && <p className="text-sm text-muted-foreground">Chưa có CV.</p>}
             {candidate.cvs.map((cv) => (
               <CvRow key={cv.id} cv={cv} candidateId={candidate.id} canManage={canManage} />
             ))}
@@ -134,18 +134,18 @@ function CvRow({ cv, candidateId, canManage }: { cv: Cv; candidateId: number; ca
         </div>
         <ParseBadge status={cv.parseStatus} />
         <div className="flex gap-2">
-          <Button variant="outline" size="icon" aria-label={`View ${cv.fileName}`} title="View the CV" onClick={() => viewCv(candidateId, cv.id)}>
+          <Button variant="outline" size="icon" aria-label={`Xem ${cv.fileName}`} title="Xem CV" onClick={() => viewCv(candidateId, cv.id)}>
             <Eye />
           </Button>
-          <Button variant="outline" size="icon" aria-label={`Download ${cv.fileName}`} onClick={() => saveFile(`/candidates/${candidateId}/cvs/${cv.id}/file`, cv.fileName)}>
+          <Button variant="outline" size="icon" aria-label={`Tải ${cv.fileName}`} onClick={() => saveFile(`/candidates/${candidateId}/cvs/${cv.id}/file`, cv.fileName)}>
             <Download />
           </Button>
           {canManage && cv.parseStatus !== 'PENDING' && (
             <Button
               variant="outline"
               size="icon"
-              aria-label={`Read ${cv.fileName} again`}
-              title="Read the CV again"
+              aria-label={`Đọc lại ${cv.fileName}`}
+              title="Đọc lại CV"
               disabled={reparse.isPending}
               onClick={() => reparse.mutate({ id: candidateId, cvId: cv.id }, { onError: (error) => toast.error(errorMessage(error)) })}
             >

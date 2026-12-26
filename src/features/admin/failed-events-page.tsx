@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { DataTable } from '@/components/ui/data-table'
 import { PageHeader } from '@/components/ui/page-header'
+import { SelectionBar } from '@/components/ui/selection-bar'
 import { FormDialog, NoteField } from '@/features/pipeline/form-dialog'
 import { formatDateTime } from '@/lib/format'
 import { useUrlFilters } from '@/lib/use-url-filters'
@@ -25,33 +26,34 @@ export function FailedEventsPage() {
   }
   return (
     <>
-      <PageHeader title="Failed events" description="Messages between the services that failed three times. Fix the cause, then send them again.">
+      <PageHeader title="Sự kiện lỗi" description="Các tin nhắn giữa các service đã lỗi ba lần. Hãy sửa nguyên nhân rồi gửi lại." />
+      <SelectionBar count={selected.length} noun="sự kiện" hint="Tích chọn các sự kiện để xử lý lại." onClear={() => setSelected([])}>
         <Button
-          disabled={selected.length === 0}
+          size="sm"
           loading={replay.isPending}
           onClick={() =>
             replay.mutate(selected, {
               onSuccess: () => {
-                toast.success(`${selected.length} ${selected.length === 1 ? 'event is' : 'events are'} being processed again.`)
+                toast.success(`Đang xử lý lại ${selected.length} sự kiện.`)
                 setSelected([])
               },
               onError: toastError,
             })
           }
         >
-          <RefreshCw /> Process again{selected.length > 0 && ` (${selected.length})`}
+          <RefreshCw /> Xử lý lại
         </Button>
-      </PageHeader>
+      </SelectionBar>
       <DataTable
         query={useFailedEvents(page)}
         rowKey={(item) => item.id}
-        noun="events"
-        empty={{ title: 'No failed events.', text: 'Everything has been processed.', icon: ShieldCheck }}
+        noun="sự kiện"
+        empty={{ title: 'Không có sự kiện lỗi.', text: 'Mọi sự kiện đã được xử lý.', icon: ShieldCheck }}
         onPage={setPage}
         selection={{ selected, onChange: setSelected, label: (item) => `${item.eventType} ${item.id}` }}
         columns={[
           {
-            header: 'Event',
+            header: 'Sự kiện',
             cell: (item) => (
               <>
                 <p className="font-medium">{item.eventType}</p>
@@ -59,15 +61,15 @@ export function FailedEventsPage() {
               </>
             ),
           },
-          { header: 'Error', cell: (item) => <span className="text-xs break-words">{item.lastError ?? '—'}</span> },
-          { header: 'Attempts', right: true, cell: (item) => item.attempts },
-          { header: 'Failed at', cell: (item) => <span className="whitespace-nowrap tabular-nums">{formatDateTime(item.failedAt)}</span> },
+          { header: 'Lỗi', cell: (item) => <span className="text-xs break-words">{item.lastError ?? '—'}</span> },
+          { header: 'Số lần thử', right: true, cell: (item) => item.attempts },
+          { header: 'Lỗi lúc', cell: (item) => <span className="whitespace-nowrap tabular-nums">{formatDateTime(item.failedAt)}</span> },
           {
-            header: 'Actions',
+            header: 'Thao tác',
             right: true,
             cell: (item) => (
               <Button size="sm" variant="ghost" onClick={() => setDismissing(item)}>
-                Dismiss
+                Bỏ qua
               </Button>
             ),
           },
@@ -75,9 +77,9 @@ export function FailedEventsPage() {
       />
       {dismissing && (
         <FormDialog
-          title="Dismiss this event?"
-          description="It will not be processed again."
-          submitLabel="Dismiss"
+          title="Bỏ qua sự kiện này?"
+          description="Sự kiện sẽ không được xử lý lại nữa."
+          submitLabel="Bỏ qua"
           destructive
           disabled={!reason.trim()}
           pending={dismiss.isPending}
@@ -85,7 +87,7 @@ export function FailedEventsPage() {
           onClose={close}
           onSubmit={() => dismiss.mutate({ id: dismissing.id, reason: reason.trim() }, { onSuccess: close })}
         >
-          <NoteField label="Reason" required value={reason} onChange={setReason} />
+          <NoteField label="Lý do" required value={reason} onChange={setReason} />
         </FormDialog>
       )}
     </>

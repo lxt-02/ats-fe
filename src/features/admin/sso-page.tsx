@@ -26,8 +26,8 @@ export function SsoPage() {
   const query = useSsoConfigurations()
   return (
     <>
-      <PageHeader title="Single sign-on" description="Staff sign in with the providers that are on. The connection is checked when you save, and the change applies to the next sign-in." />
-      <Loaded query={query} noun="settings">
+      <PageHeader title="Đăng nhập công ty (SSO)" description="Nhân viên đăng nhập bằng các nhà cung cấp đang bật. Kết nối được kiểm tra khi bạn lưu và áp dụng từ lần đăng nhập kế tiếp." />
+      <Loaded query={query} noun="cài đặt">
         {(configurations) =>
           (Object.keys(PROVIDERS) as SsoProvider[]).map((provider) => {
             const mine = configurations.filter((item) => item.providerType === provider)
@@ -78,42 +78,42 @@ function SsoForm({ provider, configuration }: { provider: SsoProvider; configura
             redirectUri: values.redirectUri.trim() || null,
             scopes: values.scopes.split(/[\s,]+/).filter(Boolean),
           },
-          { onSuccess: () => toast.success(`${providerName} sign-in saved.`), onError: toastError },
+          { onSuccess: () => toast.success(`Đã lưu đăng nhập ${providerName}.`), onError: toastError },
         )
       }}
     >
-      <p>{configuration ? <Badge tone={configuration.active ? 'good' : 'neutral'}>{configuration.active ? 'On' : 'Off'}</Badge> : <Badge>Not set up</Badge>}</p>
+      <p>{configuration ? <Badge tone={configuration.active ? 'good' : 'neutral'}>{configuration.active ? 'Đang bật' : 'Đang tắt'}</Badge> : <Badge>Chưa cấu hình</Badge>}</p>
       <div className="grid gap-4 sm:grid-cols-2">
-        {field('clientId', 'Client ID', undefined, true)}
-        {field('clientSecretRef', 'Client secret reference', 'Name of the environment variable on the server that holds the secret. It starts with ATS_SSO_.')}
-        {field('issuerUri', 'Issuer address', example && `For example ${example}`, true)}
-        {field('redirectUri', 'Redirect address', 'Add the same address at the provider.')}
-        {field('scopes', 'Scopes')}
+        {field('clientId', 'Mã ứng dụng (Client ID)', undefined, true)}
+        {field('clientSecretRef', 'Tên biến chứa mã bí mật', 'Tên biến môi trường trên máy chủ chứa client secret, bắt đầu bằng ATS_SSO_. Không nhập chính mã bí mật.')}
+        {field('issuerUri', 'Địa chỉ nhà cung cấp (Issuer)', example && `Ví dụ ${example}`, true)}
+        {field('redirectUri', 'Địa chỉ quay về', 'Khai báo cùng địa chỉ này ở nhà cung cấp.')}
+        {field('scopes', 'Phạm vi (Scopes)')}
       </div>
       <div className="flex gap-2">
         <Button type="submit" variant={configuration ? 'default' : 'outline-primary'} loading={save.isPending}>
-          {configuration ? 'Save' : 'Set up'}
+          {configuration ? 'Lưu' : 'Cấu hình'}
         </Button>
         {configuration && (
           <Button
             variant="outline"
             loading={change.isPending}
-            onClick={() => change.mutate({ id: configuration.id, active: !configuration.active }, { onSuccess: () => toast.success(`${providerName} sign-in is ${configuration.active ? 'off' : 'on'}.`), onError: toastError })}
+            onClick={() => change.mutate({ id: configuration.id, active: !configuration.active }, { onSuccess: () => toast.success(`Đã ${configuration.active ? 'tắt' : 'bật'} đăng nhập ${providerName}.`), onError: toastError })}
           >
-            {configuration.active ? 'Turn off' : 'Turn on'}
+            {configuration.active ? 'Tắt' : 'Bật'}
           </Button>
         )}
         {configuration && (
           <Button variant="ghost" className="text-destructive" onClick={() => setRemoving(true)}>
-            Remove
+            Gỡ bỏ
           </Button>
         )}
       </div>
       {removing && (
         <FormDialog
-          title={`Remove ${providerName} sign-in?`}
-          description="Nobody can sign in with it any more, including you. Make sure another way works first."
-          submitLabel="Remove"
+          title={`Gỡ đăng nhập ${providerName}?`}
+          description="Sẽ không ai đăng nhập bằng cách này được nữa, kể cả bạn. Hãy chắc chắn còn cách đăng nhập khác."
+          submitLabel="Gỡ bỏ"
           destructive
           pending={remove.isPending}
           error={remove.error}

@@ -5,13 +5,14 @@ import { DataTable, type Column } from '@/components/ui/data-table'
 import { PageHeader } from '@/components/ui/page-header'
 import { Panel } from '@/components/ui/panel'
 import { StageBadge } from '@/features/pipeline/stage-badge'
-import { formatDateTime, humanize } from '@/lib/format'
+import { formatDateTime } from '@/lib/format'
+import { humanize } from '@/lib/labels'
 import { useUrlFilters } from '@/lib/use-url-filters'
 import { useOverdueApplications, useSlaAlerts, type OverdueApplication } from './api'
 
 const COLUMNS: Column<OverdueApplication>[] = [
   {
-    header: 'Candidate',
+    header: 'Ứng viên',
     cell: (item) => (
       <>
         <Link to={`/applications/${item.applicationId}`} className="font-medium hover:text-primary hover:underline">
@@ -21,9 +22,9 @@ const COLUMNS: Column<OverdueApplication>[] = [
       </>
     ),
   },
-  { header: 'Stage', cell: (item) => <StageBadge stage={item.stage} /> },
+  { header: 'Bước', cell: (item) => <StageBadge stage={item.stage} /> },
   {
-    header: 'Owner',
+    header: 'Người phụ trách',
     cell: (item) => (
       <>
         {item.ownerName ?? '—'}
@@ -31,16 +32,16 @@ const COLUMNS: Column<OverdueApplication>[] = [
       </>
     ),
   },
-  { header: 'Due (GMT+7)', cell: (item) => <span className="whitespace-nowrap tabular-nums">{formatDateTime(item.dueAt)}</span> },
+  { header: 'Hạn xử lý', cell: (item) => <span className="whitespace-nowrap tabular-nums">{formatDateTime(item.dueAt)}</span> },
   {
-    header: 'Time left',
-    cell: (item) => <Badge tone={item.overdue ? 'bad' : 'warning'}>{item.overdue ? `${duration(-item.minutesLeft)} late` : `${duration(item.minutesLeft)} left`}</Badge>,
+    header: 'Thời gian còn lại',
+    cell: (item) => <Badge tone={item.overdue ? 'bad' : 'warning'}>{item.overdue ? `Trễ ${duration(-item.minutesLeft)}` : `Còn ${duration(item.minutesLeft)}`}</Badge>,
   },
 ]
 
 function duration(minutes: number) {
   const hours = Math.floor(minutes / 60)
-  return hours > 0 ? `${hours} h ${minutes % 60} min` : `${minutes} min`
+  return hours > 0 ? `${hours} giờ ${minutes % 60} phút` : `${minutes} phút`
 }
 
 /** UC-02.24 */
@@ -49,17 +50,17 @@ export function OverduePage() {
   const alerts = useSlaAlerts()
   return (
     <div className="grid grid-cols-1 gap-6">
-      <PageHeader title="Overdue applications" description="Applications that used at least 80% of the time limit of their stage. Time is counted in working hours." />
+      <PageHeader title="Đơn quá hạn" description="Các đơn đã dùng từ 80% thời hạn của bước hiện tại. Thời gian tính theo giờ làm việc." />
       <DataTable
         columns={COLUMNS}
         query={useOverdueApplications(page)}
         rowKey={(item) => item.applicationId}
-        noun="applications"
-        empty={{ title: 'Nothing is due.', text: 'Applications appear here before their stage limit is reached.', icon: AlarmClockCheck }}
+        noun="đơn"
+        empty={{ title: 'Không có đơn nào sắp hết hạn.', text: 'Đơn sẽ hiện ở đây trước khi hết thời hạn của bước.', icon: AlarmClockCheck }}
         onPage={setPage}
       />
       {!!alerts.data?.length && (
-        <Panel title="Alerts">
+        <Panel title="Cảnh báo">
           <ul className="grid gap-3 text-sm">
             {alerts.data.map((alert) => (
               <li key={alert.id} className="flex flex-wrap items-center gap-3">

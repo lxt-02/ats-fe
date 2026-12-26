@@ -17,10 +17,10 @@ export function Pagination({ noun, size, page, totalPages, total, onPage }: Pagi
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3">
       <p className="text-sm text-muted-foreground tabular-nums">
-        Showing {first}-{Math.min(page * size, total)} of {total} {noun}
+        Hiển thị {first}-{Math.min(page * size, total)} trong {total} {noun}
       </p>
-      <nav aria-label="Pages" className="flex gap-1">
-        <Button size="icon" variant="outline" aria-label="Previous page" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+      <nav aria-label="Các trang" className="flex gap-1">
+        <Button size="icon" variant="outline" aria-label="Trang trước" disabled={page <= 1} onClick={() => onPage(page - 1)}>
           <ChevronLeft />
         </Button>
         {pages.map((number) => (
@@ -28,14 +28,14 @@ export function Pagination({ noun, size, page, totalPages, total, onPage }: Pagi
             key={number}
             size="icon"
             variant={number === page ? 'default' : 'outline'}
-            aria-label={`Page ${number}`}
+            aria-label={`Trang ${number}`}
             aria-current={number === page ? 'page' : undefined}
             onClick={() => onPage(number)}
           >
             {number}
           </Button>
         ))}
-        <Button size="icon" variant="outline" aria-label="Next page" disabled={page >= totalPages} onClick={() => onPage(page + 1)}>
+        <Button size="icon" variant="outline" aria-label="Trang sau" disabled={page >= totalPages} onClick={() => onPage(page + 1)}>
           <ChevronRight />
         </Button>
       </nav>

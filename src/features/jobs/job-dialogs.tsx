@@ -25,7 +25,7 @@ export function PublishDialog({ jobId, onClose }: DialogProps) {
       { id: jobId, action: 'publish' },
       {
         onSuccess: ({ message }) => {
-          toast.success(message ?? 'Job published.')
+          toast.success(message ?? 'Đã đăng tin tuyển dụng.')
           onClose()
         },
         onError: (cause) => toast.error(errorMessage(cause)),
@@ -41,15 +41,15 @@ export function PublishDialog({ jobId, onClose }: DialogProps) {
           <Globe className="size-6" />
         </span>
       }
-      title="Publish to Career Site?"
-      description="Candidates will be able to see this position and apply."
+      title="Đăng lên trang tuyển dụng?"
+      description="Ứng viên sẽ thấy vị trí này và nộp đơn được."
       footer={
         <>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            Hủy
           </Button>
           <Button variant="success" loading={action.isPending} disabled={!job?.readyToPublish} onClick={publish}>
-            Publish now
+            Đăng ngay
           </Button>
         </>
       }
@@ -59,28 +59,28 @@ export function PublishDialog({ jobId, onClose }: DialogProps) {
       {job && (
         <>
           <ul className="grid gap-3 rounded-lg border bg-muted/50 p-4 text-sm">
-            <CheckLine label="Job title" done>
+            <CheckLine label="Tên công việc" done>
               {job.title}
             </CheckLine>
-            <CheckLine label="Department" done={!!job.department}>
-              {job.department?.name ?? 'Missing'}
+            <CheckLine label="Phòng ban" done={!!job.department}>
+              {job.department?.name ?? 'Còn thiếu'}
             </CheckLine>
-            <CheckLine label="Description" done={!!job.description}>
-              {job.description ? 'Complete' : 'Missing'}
+            <CheckLine label="Mô tả" done={!!job.description}>
+              {job.description ? 'Đã có' : 'Còn thiếu'}
             </CheckLine>
-            <CheckLine label="Skills" done={job.skills.length > 0}>
-              {job.skills.map((skill) => skill.name).join(', ') || 'Missing'}
+            <CheckLine label="Kỹ năng" done={job.skills.length > 0}>
+              {job.skills.map((skill) => skill.name).join(', ') || 'Còn thiếu'}
             </CheckLine>
-            <CheckLine label="Hiring manager" done={job.hiringManagerId !== null}>
-              {job.hiringManagerId === null ? 'Missing' : 'Assigned'}
+            <CheckLine label="Trưởng bộ phận" done={job.hiringManagerId !== null}>
+              {job.hiringManagerId === null ? 'Còn thiếu' : 'Đã chọn'}
             </CheckLine>
           </ul>
           {!job.readyToPublish && (
             <p className="flex gap-2 rounded-md bg-amber-50 p-3 text-sm text-amber-900">
               <TriangleAlert className="size-4 shrink-0 translate-y-0.5" />
               {awaitingApproval
-                ? 'This job is not ready. Complete the missing fields and get the hiring manager’s approval first.'
-                : 'This job is not ready. Check the missing fields, the deadline and the number of openings.'}
+                ? 'Tin này chưa đăng được. Hãy điền các ô còn thiếu và xin trưởng bộ phận duyệt trước.'
+                : 'Tin này chưa đăng được. Hãy kiểm tra các ô còn thiếu, hạn nộp đơn và số lượng cần tuyển.'}
             </p>
           )}
         </>
@@ -105,12 +105,12 @@ export function DeleteJobDialog({ jobId, title, onClose, onDeleted }: DialogProp
     <Dialog
       open
       onOpenChange={(open) => !open && onClose()}
-      title="Delete this job?"
-      description={`“${title}” will be removed permanently.`}
+      title="Xóa tin tuyển dụng này?"
+      description={`“${title}” sẽ bị xóa vĩnh viễn.`}
       footer={
         <>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            Hủy
           </Button>
           <Button
             variant="destructive"
@@ -118,7 +118,7 @@ export function DeleteJobDialog({ jobId, title, onClose, onDeleted }: DialogProp
             onClick={() =>
               remove.mutate(jobId, {
                 onSuccess: () => {
-                  toast.success('Job deleted.')
+                  toast.success('Đã xóa tin tuyển dụng.')
                   onClose()
                   onDeleted?.()
                 },
@@ -126,7 +126,7 @@ export function DeleteJobDialog({ jobId, title, onClose, onDeleted }: DialogProp
               })
             }
           >
-            Delete
+            Xóa
           </Button>
         </>
       }
@@ -142,12 +142,12 @@ export function RejectJobDialog({ jobId, onClose }: DialogProps) {
     <Dialog
       open
       onOpenChange={(open) => !open && onClose()}
-      title="Reject this requisition?"
-      description="It goes back to the recruiter as a draft, with your reason."
+      title="Từ chối tin tuyển dụng này?"
+      description="Tin trở lại thành bản nháp của nhân viên tuyển dụng, kèm lý do của bạn."
       footer={
         <>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            Hủy
           </Button>
           <Button
             variant="destructive"
@@ -158,7 +158,7 @@ export function RejectJobDialog({ jobId, onClose }: DialogProps) {
                 { id: jobId, action: 'reject', reason: reason.trim() },
                 {
                   onSuccess: () => {
-                    toast.success('Requisition rejected.')
+                    toast.success('Đã từ chối tin tuyển dụng.')
                     onClose()
                   },
                   onError: (cause) => toast.error(errorMessage(cause)),
@@ -166,12 +166,12 @@ export function RejectJobDialog({ jobId, onClose }: DialogProps) {
               )
             }
           >
-            Reject
+            Từ chối
           </Button>
         </>
       }
     >
-      <Field label="Reason" required>
+      <Field label="Lý do" required>
         {(control) => <Textarea {...control} maxLength={1000} value={reason} onChange={(event) => setReason(event.target.value)} />}
       </Field>
     </Dialog>

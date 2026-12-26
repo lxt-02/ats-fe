@@ -12,13 +12,13 @@ import { toastError } from '@/lib/use-write'
 import { useMyApplications, useResendVerification, type CandidateStatus } from './api'
 
 const STATUS: Record<CandidateStatus, { label: string; tone: Tone }> = {
-  UNDER_REVIEW: { label: 'Under review', tone: 'info' },
-  INTERVIEWING: { label: 'Interviewing', tone: 'info' },
-  OFFERED: { label: 'Offer', tone: 'good' },
-  HIRED: { label: 'Hired', tone: 'good' },
-  OFFER_DECLINED: { label: 'Offer declined', tone: 'neutral' },
-  TRANSFERRED: { label: 'Moved to another job', tone: 'neutral' },
-  NOT_SELECTED: { label: 'Not selected', tone: 'neutral' },
+  UNDER_REVIEW: { label: 'Đang xem xét', tone: 'info' },
+  INTERVIEWING: { label: 'Đang phỏng vấn', tone: 'info' },
+  OFFERED: { label: 'Có thư mời nhận việc', tone: 'good' },
+  HIRED: { label: 'Đã nhận việc', tone: 'good' },
+  OFFER_DECLINED: { label: 'Bạn đã từ chối thư mời', tone: 'neutral' },
+  TRANSFERRED: { label: 'Đã chuyển sang vị trí khác', tone: 'neutral' },
+  NOT_SELECTED: { label: 'Không được chọn', tone: 'neutral' },
 }
 
 /** UC-01.11 */
@@ -33,8 +33,8 @@ export function MyApplicationsPage() {
   return (
     <div className="mx-auto grid max-w-3xl grid-cols-1 gap-6 px-4 py-10 sm:px-6">
       <header className="grid gap-1">
-        <h1 className="text-[28px] font-bold tracking-tight">My applications</h1>
-        <p className="text-sm text-muted-foreground">Applications sent with {user.email}</p>
+        <h1 className="text-[28px] font-bold tracking-tight">Đơn ứng tuyển của tôi</h1>
+        <p className="text-sm text-muted-foreground">Các đơn đã nộp bằng địa chỉ {user.email}</p>
       </header>
       {applications ? (
         applications.length > 0 ? (
@@ -46,7 +46,7 @@ export function MyApplicationsPage() {
                     {item.jobTitle}
                   </Link>
                   <p className="text-sm text-muted-foreground">
-                    {item.applicationCode} · Applied {formatDate(item.appliedAt)}
+                    {item.applicationCode} · Nộp ngày {formatDate(item.appliedAt)}
                   </p>
                 </div>
                 <Badge tone={STATUS[item.status].tone}>{STATUS[item.status].label}</Badge>
@@ -54,34 +54,34 @@ export function MyApplicationsPage() {
             ))}
           </ul>
         ) : (
-          <EmptyState icon={FileText} title="No applications yet">
+          <EmptyState icon={FileText} title="Bạn chưa có đơn nào">
             <Button asChild variant="outline-primary">
-              <Link to="/careers">See open positions</Link>
+              <Link to="/careers">Xem việc đang tuyển</Link>
             </Button>
           </EmptyState>
         )
       ) : error ? (
         error instanceof ApiError && error.rule === 'APPLICATION_R9' ? (
-          <EmptyState icon={MailCheck} title="Please confirm your email address">
-            <p className="mb-4">We sent a link to {user.email}. Open it to see your applications.</p>
+          <EmptyState icon={MailCheck} title="Hãy xác nhận địa chỉ email">
+            <p className="mb-4">Chúng tôi đã gửi một link tới {user.email}. Mở link đó để xem các đơn của bạn.</p>
             <Button
               variant="outline"
               loading={resend.isPending}
-              onClick={() => resend.mutate(undefined, { onSuccess: () => toast.success(`We sent a new link to ${user.email}.`), onError: toastError })}
+              onClick={() => resend.mutate(undefined, { onSuccess: () => toast.success(`Đã gửi link mới tới ${user.email}.`), onError: toastError })}
             >
-              Send the link again
+              Gửi lại link
             </Button>
           </EmptyState>
         ) : (
-          <ErrorState title="Your applications could not be loaded" error={error} onRetry={refetch} />
+          <ErrorState title="Không tải được các đơn của bạn" error={error} onRetry={refetch} />
         )
       ) : (
         <Skeleton className="h-40" />
       )}
       <p className="text-sm text-muted-foreground">
-        To get a copy of your data or have it removed, open{' '}
+        Để nhận bản sao hoặc xóa dữ liệu của bạn, hãy mở{' '}
         <Link to="/personal-data" className="text-primary hover:underline">
-          My personal data
+          Dữ liệu cá nhân của tôi
         </Link>
         .
       </p>

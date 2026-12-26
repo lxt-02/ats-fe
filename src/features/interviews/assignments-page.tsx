@@ -1,5 +1,6 @@
 import { UsersRound } from 'lucide-react'
 import { Link } from 'react-router'
+import { FilterBar } from '@/components/ui/filter-bar'
 import { DataTable, type Column } from '@/components/ui/data-table'
 import { PageHeader } from '@/components/ui/page-header'
 import { useUser } from '@/features/directory/api'
@@ -12,21 +13,21 @@ import { InterviewTabs } from './interview-tabs'
 
 const COLUMNS: Column<Assignment>[] = [
   {
-    header: 'Candidate',
+    header: 'Ứng viên',
     cell: (item) => (
       <>
         <Link to={`/applications/${item.applicationId}`} className="font-medium hover:text-primary hover:underline">
-          {item.candidateName ?? 'Unnamed candidate'}
+          {item.candidateName ?? 'Ứng viên chưa có tên'}
         </Link>
         <p className="text-xs text-muted-foreground">{item.jobTitle}</p>
       </>
     ),
   },
-  { header: 'Team', cell: (item) => item.team?.name ?? '—' },
-  { header: 'Stage', cell: (item) => <StageBadge stage={item.status} /> },
-  { header: 'Approved by', cell: (item) => <Approver id={item.approvedBy} /> },
-  { header: 'Approved on', cell: (item) => <span className="tabular-nums">{formatDate(item.approvedAt)}</span> },
-  { header: 'Comment', cell: (item) => item.comment ?? '—' },
+  { header: 'Phòng ban', cell: (item) => item.team?.name ?? '—' },
+  { header: 'Bước', cell: (item) => <StageBadge stage={item.status} /> },
+  { header: 'Người duyệt', cell: (item) => <Approver id={item.approvedBy} /> },
+  { header: 'Ngày duyệt', cell: (item) => <span className="tabular-nums">{formatDate(item.approvedAt)}</span> },
+  { header: 'Nhận xét', cell: (item) => item.comment ?? '—' },
 ]
 
 /** UC-02.16 */
@@ -34,16 +35,17 @@ export function AssignmentsPage() {
   const { values, set } = useUrlFilters('jobId')
   return (
     <div className="grid grid-cols-1 gap-6">
-      <PageHeader title="Team assignments" description="Candidates approved by a hiring manager, and the team that takes them">
-        <JobFilter value={values.jobId} onChange={(value) => set('jobId', value)} allLabel="All jobs" />
-      </PageHeader>
+      <PageHeader title="Phân phòng ban" description="Các ứng viên đã được trưởng bộ phận duyệt và phòng ban nhận họ" />
       <InterviewTabs />
+      <FilterBar>
+        <JobFilter value={values.jobId} onChange={(value) => set('jobId', value)} allLabel="Mọi tin tuyển dụng" />
+      </FilterBar>
       <DataTable
         columns={COLUMNS}
         query={useAssignments(values.jobId)}
         rowKey={(item) => item.applicationId}
-        noun="assignments"
-        empty={{ title: 'No approved candidates yet.', text: 'They appear here after the hiring manager approves them.', icon: UsersRound }}
+        noun="ứng viên"
+        empty={{ title: 'Chưa có ứng viên nào được duyệt.', text: 'Ứng viên hiện ở đây sau khi trưởng bộ phận duyệt.', icon: UsersRound }}
       />
     </div>
   )

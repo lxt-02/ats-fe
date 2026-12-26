@@ -1,87 +1,80 @@
 import { ScrollText } from 'lucide-react'
 import { useState } from 'react'
+import { DateFilters, FilterBar, SelectFilter } from '@/components/ui/filter-bar'
 import { Badge, type Tone } from '@/components/ui/badge'
 import { Combobox } from '@/components/ui/combobox'
 import { DataTable } from '@/components/ui/data-table'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { PageHeader } from '@/components/ui/page-header'
-import { Select } from '@/components/ui/select'
-import { formatDateTime, humanize } from '@/lib/format'
+import { formatDateTime } from '@/lib/format'
+import { fieldLabel, humanize } from '@/lib/labels'
 import { useUrlFilters } from '@/lib/use-url-filters'
 import { useAuditLog, usePeople, type AuditAction, type AuditEntry } from './api'
 
 const ALL = 'all'
 const TONES: Record<AuditAction, Tone> = { CREATE: 'good', UPDATE: 'info', DELETE: 'warning', ACCESS_DENIED: 'bad' }
-const ACTIONS = [{ value: ALL, label: 'Any action' }, ...Object.keys(TONES).map((value) => ({ value, label: humanize(value) }))]
+const ACTIONS = Object.keys(TONES).map((value) => ({ value, label: humanize(value) }))
 const RECORDS = [
   'APPLICATION', 'CANDIDATE', 'CV', 'DEPARTMENT', 'EMAIL_TEMPLATE', 'EVALUATION_NOTE', 'INTERVIEW', 'INTERVIEW_TEMPLATE', 'JOB', 'OFFER', 'OFFER_APPROVAL', 'OFFER_SETTINGS',
   'PIPELINE_STAGE', 'PRIVACY_REQUEST', 'PRIVACY_SETTINGS', 'RECRUITMENT_COST', 'REQUEST', 'SKILL', 'SLA_SETTINGS', 'SSO_CONFIGURATION', 'USER',
 ]
-const ACRONYMS: Record<string, string> = { CV: 'CV', SLA_SETTINGS: 'SLA settings', SSO_CONFIGURATION: 'SSO configuration' }
-const recordLabel = (type: string) => ACRONYMS[type] ?? humanize(type)
-const RECORD_OPTIONS = [{ value: ALL, label: 'Any record' }, ...RECORDS.map((value) => ({ value, label: recordLabel(value) }))]
+const RECORD_OPTIONS = RECORDS.map((value) => ({ value, label: humanize(value) }))
 const SHOWN = 3
 /** Settings are logged as one long text. */
 const LONG = 160
 const cut = (text: string) => (text.length > LONG ? `${text.slice(0, LONG)}…` : text)
 
 export function AuditLogPage() {
-  const { values, set, page, setPage } = useUrlFilters('entityType', 'entityId', 'action', 'userId', 'from', 'to')
+  const { values, set, clear, page, setPage } = useUrlFilters('entityType', 'entityId', 'action', 'userId', 'from', 'to')
   const { data: people = [] } = usePeople()
   return (
     <>
-      <PageHeader title="Audit log" description="Who changed what and when, and who was refused access." />
-      <section aria-label="Filters" className="flex flex-wrap items-end gap-3">
-        <div className="w-36">
-          <Select aria-label="Action" value={values.action || ALL} onValueChange={(value) => set('action', value === ALL ? '' : value)} options={ACTIONS} />
-        </div>
-        <div className="w-44">
-          <Combobox
-            aria-label="User"
-            placeholder="Any user"
-            searchPlaceholder="Search by name"
-            emptyText="No user found."
+      <PageHeader title="Nhật ký thay đổi" description="Ai đã thay đổi gì, lúc nào, và ai bị từ chối truy cập." />
+      <FilterBar onClear={clear}>
+        <SelectFilter label="Thao tác" all="Mọi thao tác" value={values.action} onChange={(value) => set('action', value)} options={ACTIONS} />
+        <Field label="Người dùng">
+{(control) => <Combobox {...control}
+            placeholder="Mọi người dùng"
+            searchPlaceholder="Tìm theo tên"
+            emptyText="Không tìm thấy người dùng."
             value={values.userId || ALL}
             onValueChange={(value) => set('userId', value === ALL ? '' : value)}
-            options={[{ value: ALL, label: 'Any user' }, ...people.map((person) => ({ value: String(person.id), label: person.fullName }))]}
-          />
-        </div>
-        <div className="w-44">
-          <Select aria-label="Record" value={values.entityType || ALL} onValueChange={(value) => set('entityType', value === ALL ? '' : value)} options={RECORD_OPTIONS} />
-        </div>
-        <NumberFilter key={values.entityId} label="Record number" value={values.entityId} onChange={(value) => set('entityId', value)} />
-        <Field label="From">{(control) => <Input {...control} type="date" value={values.from} onChange={(event) => set('from', event.target.value)} />}</Field>
-        <Field label="To">{(control) => <Input {...control} type="date" value={values.to} onChange={(event) => set('to', event.target.value)} />}</Field>
-      </section>
+            options={[{ value: ALL, label: 'Mọi người dùng' }, ...people.map((person) => ({ value: String(person.id), label: person.fullName }))]}
+          />}
+</Field>
+        <SelectFilter label="Đối tượng" all="Mọi đối tượng" value={values.entityType} onChange={(value) => set('entityType', value)} options={RECORD_OPTIONS} />
+        <NumberFilter key={values.entityId} label="Mã số" value={values.entityId} onChange={(value) => set('entityId', value)} />
+        <DateFilters from={values.from} to={values.to} onChange={set} />
+      </FilterBar>
       <DataTable
         query={useAuditLog({ ...values, page })}
         rowKey={(item) => item.id}
-        noun="entries"
-        empty={{ title: 'No entries found.', text: 'Change the filters to see more.', icon: ScrollText }}
+        noun="dòng"
+        empty={{ title: 'Không có dòng nào.', text: 'Hãy đổi bộ lọc để xem thêm.', icon: ScrollText }}
         onPage={setPage}
         columns={[
-          { header: 'Time (GMT+7)', cell: (item) => <span className="whitespace-nowrap tabular-nums">{formatDateTime(item.occurredAt)}</span> },
+          { header: 'Thời gian', cell: (item) => <span className="whitespace-nowrap tabular-nums">{formatDateTime(item.occurredAt)}</span> },
           {
-            header: 'User',
+            header: 'Người dùng',
             cell: (item) => (
               <>
-                <p>{item.userName ?? (item.userId === null ? 'System' : `User ${item.userId}`)}</p>
+                <p>{item.userName ?? (item.userId === null ? 'Hệ thống' : `Người dùng ${item.userId}`)}</p>
                 {item.ipAddress && <p className="text-xs text-muted-foreground">{item.ipAddress}</p>}
               </>
             ),
           },
-          { header: 'Action', cell: (item) => <Badge tone={TONES[item.action]}>{humanize(item.action)}</Badge> },
+          { header: 'Thao tác', cell: (item) => <Badge tone={TONES[item.action]}>{humanize(item.action)}</Badge> },
           {
-            header: 'Record',
+            header: 'Đối tượng',
             cell: (item) => (
               <>
-                {recordLabel(item.entityType)}
+                {humanize(item.entityType)}
                 {item.entityId !== null && ` ${item.entityId}`}
               </>
             ),
           },
-          { header: 'Changes', cell: (item) => <Changes changes={item.changes} /> },
+          { header: 'Thay đổi', cell: (item) => <Changes changes={item.changes} /> },
         ]}
       />
     </>
@@ -93,7 +86,7 @@ function NumberFilter({ label, value, onChange }: { label: string; value: string
   const [text, setText] = useState(value)
   const apply = () => text.trim() !== value && onChange(text.trim())
   return (
-    <Field label={label} className="w-28">
+    <Field label={label}>
       {(control) => <Input {...control} type="number" min={1} value={text} onChange={(event) => setText(event.target.value)} onBlur={apply} onKeyDown={(event) => event.key === 'Enter' && apply()} />}
     </Field>
   )
@@ -116,7 +109,7 @@ function Changes({ changes }: { changes: AuditEntry['changes'] }) {
       </ul>
       {longer && (
         <button type="button" className="text-xs text-primary hover:underline" onClick={() => setAll(!all)}>
-          {all ? 'Show less' : 'Show all'}
+          {all ? 'Thu gọn' : 'Xem hết'}
         </button>
       )}
     </div>
@@ -124,6 +117,14 @@ function Changes({ changes }: { changes: AuditEntry['changes'] }) {
 }
 
 const isEmpty = (value: unknown) => value === null || value === undefined || value === ''
-const show = (value: unknown) => (isEmpty(value) ? 'empty' : typeof value === 'object' ? JSON.stringify(value) : String(value))
-/** "defaultValidityDays" -> "Default validity days" */
-const fieldLabel = (field: string) => humanize(field.replace(/([a-z\d])([A-Z])/g, '$1_$2'))
+const CODE = /^[A-Z][A-Z_]+$/
+const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}.*Z$/
+function show(value: unknown): string {
+  if (isEmpty(value)) return 'trống'
+  if (typeof value === 'boolean') return value ? 'có' : 'không'
+  if (typeof value === 'object') return JSON.stringify(value)
+  const text = String(value)
+  if (text === '(hidden)') return '(đã ẩn)'
+  if (CODE.test(text)) return humanize(text)
+  return INSTANT.test(text) ? formatDateTime(text) : text
+}

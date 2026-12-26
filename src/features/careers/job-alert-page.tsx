@@ -15,14 +15,14 @@ export function JobAlertPage() {
 
   if (stop.isSuccess) {
     return (
-      <AccountCard title="You will get no more job emails" description="You can subscribe again on the list of open positions.">
+      <AccountCard title="Bạn sẽ không nhận email việc làm nữa" description="Bạn có thể đăng ký lại ở trang việc đang tuyển.">
         <OpenPositions />
       </AccountCard>
     )
   }
   if (error) {
     return (
-      <AccountCard title="This link does not work" description="It may be too old, or the emails were stopped already.">
+      <AccountCard title="Link này không dùng được" description="Link có thể đã cũ, hoặc bạn đã ngừng nhận email.">
         <FormProblem>{errorMessage(error)}</FormProblem>
         <OpenPositions />
       </AccountCard>
@@ -32,16 +32,16 @@ export function JobAlertPage() {
 
   const scope = describeAlert(alert)
   return (
-    <AccountCard title={alert.active ? 'You get new jobs by email' : 'Confirm your job emails'} description={`${alert.email} ${alert.active ? 'gets' : 'will get'} an email when a job${scope ? ` for ${scope}` : ''} opens.`}>
+    <AccountCard title={alert.active ? 'Bạn đang nhận tin việc làm' : 'Xác nhận nhận tin việc làm'} description={`${alert.email} ${alert.active ? 'nhận' : 'sẽ nhận'} email khi có việc mới${scope ? ` về ${scope}` : ''}.`}>
       {problem && <FormProblem>{errorMessage(problem)}</FormProblem>}
       <div className="flex flex-wrap gap-2">
         {!alert.active && (
           <Button loading={confirm.isPending} onClick={() => confirm.mutate()}>
-            Confirm
+            Xác nhận
           </Button>
         )}
         <Button variant="outline" loading={stop.isPending} onClick={() => stop.mutate()}>
-          {alert.active ? 'Stop these emails' : 'I do not want these emails'}
+          {alert.active ? 'Ngừng nhận email' : 'Tôi không muốn nhận'}
         </Button>
       </div>
     </AccountCard>
@@ -50,6 +50,6 @@ export function JobAlertPage() {
 
 const OpenPositions = () => (
   <Button asChild variant="outline" className="justify-self-start">
-    <Link to="/careers">See open positions</Link>
+    <Link to="/careers">Xem việc đang tuyển</Link>
   </Button>
 )

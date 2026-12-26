@@ -29,12 +29,6 @@ export function formatMoney(amount: number, currency: string): string {
   }).format(amount)
 }
 
-/** "FULL_TIME" -> "Full time" */
-export function humanize(value: string): string {
-  const text = value.toLowerCase().replaceAll('_', ' ')
-  return text.charAt(0).toUpperCase() + text.slice(1)
-}
-
 const dateTimeFormat = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit',
   month: '2-digit',
@@ -62,9 +56,9 @@ export const toLocalInput = (instant: string) =>
   new Date(Date.parse(instant) + 7 * 60 * 60 * 1000).toISOString().slice(0, 16)
 export const fromLocalInput = (value: string) => `${value}:00+07:00`
 
-const relativeFormat = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
+const relativeFormat = new Intl.RelativeTimeFormat('vi', { numeric: 'auto' })
 
-/** "2 days ago" */
+/** "2 ngày trước" */
 export function formatRelative(value: string, now = Date.now()): string {
   const days = Math.max(0, Math.floor((now - Date.parse(value)) / 86_400_000))
   if (days < 7) return relativeFormat.format(-days, 'day')
@@ -87,7 +81,7 @@ interface Salary {
 export function formatSalary({ salaryMin, salaryMax, salaryCurrency }: Salary): string | null {
   const currency = salaryCurrency ?? 'VND'
   if (salaryMin !== null && salaryMax !== null) return `${formatMoney(salaryMin, currency)} – ${formatMoney(salaryMax, currency)}`
-  if (salaryMin !== null) return `From ${formatMoney(salaryMin, currency)}`
-  if (salaryMax !== null) return `Up to ${formatMoney(salaryMax, currency)}`
+  if (salaryMin !== null) return `Từ ${formatMoney(salaryMin, currency)}`
+  if (salaryMax !== null) return `Đến ${formatMoney(salaryMax, currency)}`
   return null
 }

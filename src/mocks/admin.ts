@@ -43,7 +43,7 @@ export function resetAdmin() {
   costs = [{ id: 1, date: toBusinessDate(daysFromNow(-10)), amount: 3_500_000, source: 'LINKEDIN', jobId: 1, jobTitle: findJob(1)!.title, description: 'Promoted post' }]
   const by = { userId: 1, userName: 'Demo Admin', ipAddress: '10.0.0.12' }
   audit = [
-    { id: 3, entityType: 'OFFER_POLICY', entityId: 1, action: 'UPDATE', changes: [{ field: 'defaultValidityDays', oldValue: 7, newValue: 5 }], ...by, occurredAt: daysFromNow(-1) },
+    { id: 3, entityType: 'OFFER_SETTINGS', entityId: 1, action: 'UPDATE', changes: [{ field: 'defaultValidityDays', oldValue: 7, newValue: 5 }], ...by, occurredAt: daysFromNow(-1) },
     { id: 2, entityType: 'USER', entityId: null, action: 'ACCESS_DENIED', changes: [], userId: 3, userName: 'Demo Manager', ipAddress: '10.0.0.31', occurredAt: daysFromNow(-2) },
     { id: 1, entityType: 'JOB', entityId: 1, action: 'CREATE', changes: [{ field: 'title', oldValue: null, newValue: 'Sample Job' }], userId: 2, userName: 'Demo Recruiter', ipAddress: '10.0.0.20', occurredAt: daysFromNow(-3) },
   ]
@@ -124,7 +124,7 @@ export const adminHandlers: HttpHandler[] = [
   http.get(`${API}/sso-configurations`, () => ok(sso)),
   http.post(`${API}/sso-configurations`, async ({ request }) => {
     const body = (await request.json()) as Omit<SsoConfiguration, 'id' | 'active'>
-    if (!body.clientSecretRef?.startsWith('ATS_SSO_')) return fail(400, 'Enter the name of an environment variable that starts with ATS_SSO_, not the secret.', { rule: 'SSO_R2' })
+    if (!body.clientSecretRef?.startsWith('ATS_SSO_')) return fail(400, 'Enter the name of the environment variable that has the client secret, not the secret itself. The name starts with ATS_SSO_.', { rule: 'SSO_R2' })
     sso.push({ ...body, id: newId(), active: true })
     return ok(sso.at(-1), undefined, 201)
   }),
@@ -161,7 +161,7 @@ export const adminHandlers: HttpHandler[] = [
     return ok(null)
   }),
 
-  http.get(`${API}/overdue-applications/alerts`, () => ok([{ id: 1, applicationId: 2, level: 'WARNING', message: 'Candidate Two: CV screening is due soon.', raisedAt: daysFromNow(-1) }])),
+  http.get(`${API}/overdue-applications/alerts`, () => ok([{ id: 1, applicationId: 2, level: 'WARNING', message: 'Candidate Two has been in CV Reviewing for 19 business hours. Due: 27/12/2026 00:29.', raisedAt: daysFromNow(-1) }])),
   http.get(`${API}/overdue-applications`, () =>
     ok(
       page(

@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { SelectionBar } from '@/components/ui/selection-bar'
+import { FilterBar } from '@/components/ui/filter-bar'
 import { Button } from '@/components/ui/button'
 import { DataTable, type Column } from '@/components/ui/data-table'
 import { Field } from '@/components/ui/field'
@@ -42,25 +44,25 @@ function useApplications(jobId: string, page: number) {
 
 const COLUMNS: Column<ApplicationItem>[] = [
   {
-    header: 'Candidate',
+    header: 'Ứng viên',
     cell: (item) => (
       <>
         <Link to={`/applications/${item.id}`} className="font-medium hover:text-primary hover:underline">
-          {item.candidateName ?? 'Unnamed candidate'}
+          {item.candidateName ?? 'Ứng viên chưa có tên'}
         </Link>
         <p className="text-xs text-muted-foreground">{item.candidateEmail}</p>
       </>
     ),
   },
-  { header: 'Code', cell: (item) => item.code },
-  { header: 'Stage', cell: (item) => <StageBadge stage={item.status} /> },
-  { header: 'Source', cell: (item) => sourceLabel(item.source) },
-  { header: 'Applied', cell: (item) => formatDate(item.appliedAt) },
+  { header: 'Mã đơn', cell: (item) => item.code },
+  { header: 'Bước', cell: (item) => <StageBadge stage={item.status} /> },
+  { header: 'Nguồn', cell: (item) => sourceLabel(item.source) },
+  { header: 'Ngày nộp', cell: (item) => formatDate(item.appliedAt) },
 ]
 
 const DECISIONS = [
-  { value: 'REJECTION', label: 'Rejection: the candidate was not selected' },
-  { value: 'PROGRESSION', label: 'Progress: the candidate goes on to the next stage' },
+  { value: 'REJECTION', label: 'Không đạt: ứng viên không được chọn' },
+  { value: 'PROGRESSION', label: 'Đi tiếp: ứng viên vào vòng kế tiếp' },
 ]
 
 /** Applications of a job, with UC-02.17 Send automated decisions */
@@ -75,7 +77,8 @@ export function ApplicationListPage() {
 
   return (
     <div className="grid grid-cols-1 gap-6">
-      <PageHeader title="Applications" description={canSend ? 'All applications of a job. Select some to email candidates the decision.' : 'All applications of a job'}>
+      <PageHeader title="Đơn ứng tuyển" description="Mọi đơn của một tin tuyển dụng" />
+      <FilterBar>
         <JobFilter
           value={jobId}
           onChange={(value) => {
@@ -83,21 +86,23 @@ export function ApplicationListPage() {
             setSelected([])
           }}
         />
-        {canSend && (
-          <Button disabled={selected.length === 0} onClick={() => setSending(true)}>
-            <Send /> Send decision{selected.length > 0 && ` (${selected.length})`}
+      </FilterBar>
+      {canSend && (
+        <SelectionBar count={selected.length} noun="ứng viên" hint="Tích chọn ứng viên để gửi email kết quả cho nhiều người cùng lúc." onClear={() => setSelected([])}>
+          <Button size="sm" onClick={() => setSending(true)}>
+            <Send /> Gửi kết quả
           </Button>
-        )}
-      </PageHeader>
+        </SelectionBar>
+      )}
       {jobs.data?.length === 0 ? (
-        <p className="text-sm text-muted-foreground">There are no jobs yet.</p>
+        <p className="text-sm text-muted-foreground">Chưa có tin tuyển dụng nào.</p>
       ) : (
         <DataTable
           columns={COLUMNS}
           query={jobs.error ? { ...applications, error: jobs.error, refetch: jobs.refetch } : applications}
           rowKey={(item) => item.id}
-          noun="applications"
-          empty={{ title: 'No applications yet.', text: 'Applications from the career site and imported CVs appear here.', icon: FileText }}
+          noun="đơn"
+          empty={{ title: 'Chưa có đơn nào.', text: 'Đơn nộp từ trang tuyển dụng và CV được nhập vào sẽ hiện ở đây.', icon: FileText }}
           onPage={setPage}
           selection={canSend ? { selected, onChange: setSelected, label: (item) => item.candidateName ?? item.code } : undefined}
         />
@@ -122,9 +127,9 @@ function SendDecision({ applicationIds, onClose, onSent }: { applicationIds: num
   const send = useSendDecisions()
   return (
     <FormDialog
-      title={`Email ${applicationIds.length} ${applicationIds.length === 1 ? 'candidate' : 'candidates'}`}
-      description="Candidates whose stage does not match the decision are skipped. This does not change any stage."
-      submitLabel="Send"
+      title={`Gửi email cho ${applicationIds.length} ứng viên`}
+      description="Ứng viên đang ở bước không khớp với kết quả sẽ được bỏ qua. Việc này không chuyển bước của ai."
+      submitLabel="Gửi"
       pending={send.isPending}
       error={send.error}
       onClose={onClose}
@@ -140,10 +145,10 @@ function SendDecision({ applicationIds, onClose, onSent }: { applicationIds: num
         )
       }
     >
-      <Field label="Decision" required>
+      <Field label="Kết quả" required>
         {(control) => <Select {...control} value={decision} onValueChange={(value) => setDecision(value as typeof decision)} options={DECISIONS} />}
       </Field>
-      {decision === 'PROGRESSION' && <NoteField label="Message" value={message} onChange={setMessage} />}
+      {decision === 'PROGRESSION' && <NoteField label="Lời nhắn" value={message} onChange={setMessage} />}
     </FormDialog>
   )
 }

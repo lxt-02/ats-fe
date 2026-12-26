@@ -3,7 +3,7 @@ import type { Interview, Round, Stage } from '@/features/pipeline/types'
 import { request, type Page } from '@/lib/api'
 import { useWrite } from '@/lib/use-write'
 
-export const ROUNDS: Record<Round, string> = { TECHNICAL: 'Technical', HIRING_MANAGER: 'Hiring manager' }
+export const ROUNDS: Record<Round, string> = { TECHNICAL: 'Kỹ thuật', HIRING_MANAGER: 'Trưởng bộ phận' }
 
 export interface InterviewItem extends Interview {
   applicationCode: string
@@ -39,7 +39,7 @@ export interface BatchEmailResult {
 
 /** What is told after a batch: how many are sent, and why some are not. */
 export const batchSummary = ({ queued, skipped }: BatchEmailResult) =>
-  `${queued} ${queued === 1 ? 'email is' : 'emails are'} being sent.${skipped.length > 0 ? ` Skipped ${skipped.length}: ${[...new Set(skipped.map((item) => item.reason))].join('; ')}` : ''}`
+  `Đang gửi ${queued} email.${skipped.length > 0 ? ` Bỏ qua ${skipped.length}: ${[...new Set(skipped.map((item) => item.reason))].join('; ')}` : ''}`
 
 export const useSendInterviewResults = () =>
   useWrite(['email-logs'], (interviewIds: number[]) =>

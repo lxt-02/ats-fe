@@ -12,14 +12,14 @@ import { errorMessage } from '@/lib/api'
 import { useUpdateCandidate, type Candidate } from './api'
 
 const schema = z.object({
-  fullName: z.string().trim().max(255, 'At most 255 characters'),
-  email: z.string().trim().pipe(z.union([z.literal(''), z.email()], 'Please enter a valid email address.')),
+  fullName: z.string().trim().max(255, 'Tối đa 255 ký tự'),
+  email: z.string().trim().pipe(z.union([z.literal(''), z.email()], 'Địa chỉ email không hợp lệ.')),
   phone: z
     .string()
     .trim()
-    .regex(/^(\+?[0-9][0-9 .-]{7,18}[0-9])?$/, 'Please enter a valid phone number.'),
+    .regex(/^(\+?[0-9][0-9 .-]{7,18}[0-9])?$/, 'Số điện thoại không hợp lệ.'),
   skillIds: z.array(z.string()),
-  experienceYears: z.string().regex(/^([1-5]?\d(\.\d)?|60(\.0)?)?$/, 'Enter a number between 0 and 60, with at most one decimal'),
+  experienceYears: z.string().regex(/^([1-5]?\d(\.\d)?|60(\.0)?)?$/, 'Nhập một số từ 0 đến 60, tối đa một chữ số thập phân'),
 })
 type ProfileValues = z.infer<typeof schema>
 
@@ -49,52 +49,52 @@ export function ProfileForm({ candidate, onDone }: { candidate: Candidate; onDon
       },
       {
         onSuccess: () => {
-          toast.success('Profile saved.')
+          toast.success('Đã lưu hồ sơ.')
           onDone()
         },
         onError: (error) => toast.error(errorMessage(error)),
       },
     )
   return (
-    <Panel title="Edit profile">
+    <Panel title="Sửa hồ sơ">
       <form noValidate onSubmit={handleSubmit(submit)} className="grid grid-cols-1 gap-4">
-        <Field label="Full name" error={errors.fullName?.message}>
+        <Field label="Họ và tên" error={errors.fullName?.message}>
           {(field) => <Input {...field} {...register('fullName')} />}
         </Field>
-        <Field label="Email address" error={errors.email?.message}>
+        <Field label="Địa chỉ email" error={errors.email?.message}>
           {(field) => <Input {...field} {...register('email')} type="email" />}
         </Field>
-        <Field label="Phone number" error={errors.phone?.message}>
+        <Field label="Số điện thoại" error={errors.phone?.message}>
           {(field) => <Input {...field} {...register('phone')} type="tel" />}
         </Field>
         <Controller
           control={control}
           name="skillIds"
           render={({ field }) => (
-            <Field label="Skills">
+            <Field label="Kỹ năng">
               {(props) => (
                 <MultiCombobox
                   {...props}
                   values={field.value}
                   onValuesChange={field.onChange}
                   options={(skills.data ?? candidate.skills).map((skill) => ({ value: String(skill.id), label: skill.name }))}
-                  placeholder="Add skills"
-                  searchPlaceholder="Search skills..."
-                  emptyText="No matching skill."
+                  placeholder="Thêm kỹ năng"
+                  searchPlaceholder="Tìm kỹ năng..."
+                  emptyText="Không có kỹ năng phù hợp."
                 />
               )}
             </Field>
           )}
         />
-        <Field label="Years of experience" hint="Read from the CV; used for the match score." error={errors.experienceYears?.message}>
+        <Field label="Số năm kinh nghiệm" hint="Đọc từ CV; dùng để tính độ phù hợp." error={errors.experienceYears?.message}>
           {(field) => <Input {...field} {...register('experienceYears')} inputMode="decimal" />}
         </Field>
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={onDone}>
-            Cancel
+            Hủy
           </Button>
           <Button type="submit" loading={update.isPending}>
-            Confirm & save profile
+            Xác nhận và lưu
           </Button>
         </div>
       </form>

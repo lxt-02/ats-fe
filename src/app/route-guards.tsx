@@ -5,12 +5,12 @@ import { useSessionUser } from '@/lib/session'
 /** Visitors land on the Career Site, candidates at their applications, staff in the portal. */
 export function Home() {
   const user = useSessionUser()
-  return <Navigate to={!user ? '/careers' : user.role === 'CANDIDATE' ? '/my-applications' : '/jobs'} replace />
+  return <Navigate to={!user ? '/careers' : user.role === 'CANDIDATE' ? '/my-applications' : '/overview'} replace />
 }
 
 /** Editing jobs and browsing the candidate database is for recruiters and admins, not hiring managers. */
 export function RequireRecruiter() {
-  return useSessionUser()?.role === 'HIRING_MANAGER' ? <Navigate to="/jobs" replace /> : <Outlet />
+  return useSessionUser()?.role === 'HIRING_MANAGER' ? <Navigate to="/overview" replace /> : <Outlet />
 }
 
 export function MessagePage({ title }: { title: string }) {
@@ -19,7 +19,7 @@ export function MessagePage({ title }: { title: string }) {
       <div className="grid justify-items-center gap-4">
         <h1 className="text-xl font-semibold">{title}</h1>
         <Button asChild variant="outline">
-          <Link to="/">Go to home</Link>
+          <Link to="/">Về trang chính</Link>
         </Button>
       </div>
     </main>

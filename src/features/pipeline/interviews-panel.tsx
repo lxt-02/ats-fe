@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/button'
 import { Panel } from '@/components/ui/panel'
 import { Skeleton } from '@/components/ui/skeleton'
 import { errorMessage } from '@/lib/api'
-import { formatDateTime, humanize } from '@/lib/format'
+import { formatDateTime } from '@/lib/format'
+import { humanize } from '@/lib/labels'
 import { saveFile } from '@/lib/save-file'
 import { cn } from '@/lib/utils'
 import { CancelInterviewDialog, RescheduleDialog } from './interview-dialogs'
@@ -12,7 +13,7 @@ import type { Interview } from './types'
 
 export function InterviewsPanel({ interviews, error, canManage }: { interviews: Interview[] | undefined; error: unknown; canManage: boolean }) {
   return (
-    <Panel title="Interviews">
+    <Panel title="Phỏng vấn">
       {interviews ? (
         interviews.length > 0 ? (
           <ul className="grid gap-3">
@@ -21,7 +22,7 @@ export function InterviewsPanel({ interviews, error, canManage }: { interviews: 
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">No interviews yet.</p>
+          <p className="text-sm text-muted-foreground">Chưa có buổi phỏng vấn nào.</p>
         )
       ) : error ? (
         <p className="text-sm text-destructive">{errorMessage(error)}</p>
@@ -38,17 +39,17 @@ function InterviewItem({ interview, canManage }: { interview: Interview; canMana
   return (
     <li className="grid gap-2 rounded-lg border p-4 text-sm">
       <div className="flex flex-wrap items-center gap-2 font-medium">
-        {interview.round === 'TECHNICAL' ? 'Technical interview' : 'HM interview'}
+        {interview.round === 'TECHNICAL' ? 'Phỏng vấn kỹ thuật' : 'Phỏng vấn trưởng bộ phận'}
         <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs">{humanize(interview.status)}</span>
         {notes?.result && (
           <span className={cn('rounded-full px-2.5 py-0.5 text-xs', notes.result === 'PASS' ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800')}>
             {humanize(notes.result)}
-            {notes.score !== null && ` · Score ${notes.score}`}
+            {notes.score !== null && ` · Điểm ${notes.score}`}
           </span>
         )}
       </div>
       <Line icon={<CalendarDays />}>
-        {formatDateTime(interview.scheduledAt)} (GMT+7) · {interview.durationMinutes} min
+        {formatDateTime(interview.scheduledAt)} · {interview.durationMinutes} phút
       </Line>
       <Line icon={<User />}>
         {interview.interviewer.name} · {interview.interviewer.email}
@@ -65,26 +66,26 @@ function InterviewItem({ interview, canManage }: { interview: Interview; canMana
         </Line>
       )}
       {notes?.comments && <p className="text-muted-foreground">{notes.comments}</p>}
-      {interview.cancelReason && <p className="text-muted-foreground">Reason: {interview.cancelReason}</p>}
+      {interview.cancelReason && <p className="text-muted-foreground">Lý do: {interview.cancelReason}</p>}
       <div className="flex flex-wrap gap-2 empty:hidden">
         {canManage && interview.status === 'SCHEDULED' && (
           <>
             <Button size="sm" variant="outline" onClick={() => setDialog('reschedule')}>
-              Reschedule
+              Đổi lịch
             </Button>
             {interview.templateId !== null && (
               <Button size="sm" variant="outline" onClick={() => saveFile(`/interview-templates/${interview.templateId}/file`, 'interview-notes.xlsx')}>
-                <Download /> Notes template
+                <Download /> Mẫu phiếu
               </Button>
             )}
             <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setDialog('cancel')}>
-              Cancel interview
+              Hủy phỏng vấn
             </Button>
           </>
         )}
         {notes?.fileName && (
           <Button size="sm" variant="outline" onClick={() => saveFile(`/interviews/${interview.id}/notes/file`, notes.fileName!)}>
-            <Download /> Interview Notes
+            <Download /> Phiếu phỏng vấn
           </Button>
         )}
       </div>

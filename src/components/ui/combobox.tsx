@@ -113,7 +113,7 @@ export function MultiCombobox({ values, onValuesChange, ...props }: BaseProps & 
               {option.label}
               <button
                 type="button"
-                aria-label={`Remove ${option.label}`}
+                aria-label={`Bỏ ${option.label}`}
                 onClick={() => toggle(option.value)}
                 className="rounded-full p-0.5 outline-none hover:bg-primary/15 focus-visible:ring-2 focus-visible:ring-ring"
               >

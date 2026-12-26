@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 import { Controller, useForm, useWatch, type Resolver } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
+import { DateInput } from '@/components/ui/date-input'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
@@ -18,15 +19,15 @@ import { APPROVER, salaryRange } from './labels'
 
 const SALARY = /^\d{1,13}(\.\d{1,2})?$/
 const DAY = 86_400_000
-const REQUIRED = 'This field is required.'
+const REQUIRED = 'Vui lòng nhập ô này.'
 
 const fields = z.object({
-  baseSalary: z.string().refine((value) => value === '' || (SALARY.test(value) && Number(value) > 0), 'Enter a number greater than 0 with up to 2 decimal places'),
+  baseSalary: z.string().refine((value) => value === '' || (SALARY.test(value) && Number(value) > 0), 'Nhập một số lớn hơn 0, tối đa 2 chữ số thập phân'),
   currency: z.enum(CURRENCIES),
   startDate: z.string(),
-  validityDays: z.string().regex(/^([1-9]|1[0-4])?$/, 'Enter a whole number between 1 and 14'),
-  candidateNotes: z.string().max(2000, 'At most 2,000 characters'),
-  internalNotes: z.string().max(2000, 'At most 2,000 characters'),
+  validityDays: z.string().regex(/^([1-9]|1[0-4])?$/, 'Nhập một số nguyên từ 1 đến 14'),
+  candidateNotes: z.string().max(2000, 'Tối đa 2.000 ký tự'),
+  internalNotes: z.string().max(2000, 'Tối đa 2.000 ký tự'),
 })
 type Values = z.infer<typeof fields>
 
@@ -37,7 +38,7 @@ const complete = fields.superRefine((values, context) => {
   }
   if (!values.startDate || !values.validityDays) return
   const lastDay = new Date(Date.parse(businessToday()) + Number(values.validityDays) * DAY).toISOString().slice(0, 10)
-  if (values.startDate <= lastDay) context.addIssue({ code: 'custom', path: ['startDate'], message: 'The start date must be later than the last day of validity.' })
+  if (values.startDate <= lastDay) context.addIssue({ code: 'custom', path: ['startDate'], message: 'Ngày bắt đầu phải sau ngày hết hiệu lực của thư mời.' })
 })
 
 interface OfferFormDialogProps {
@@ -56,10 +57,10 @@ export function OfferFormDialog(props: OfferFormDialogProps) {
     <Dialog
       open
       onOpenChange={(open) => !open && props.onClose()}
-      title={`Offer for ${props.candidateName}`}
+      title={`Thư mời cho ${props.candidateName}`}
       footer={
         <Button variant="outline" onClick={props.onClose}>
-          Close
+          Đóng
         </Button>
       }
     >
@@ -107,9 +108,9 @@ function TermsForm({ applicationId, candidateName, offer, onClose, start }: Offe
       setSaved(result)
       if (submitting.current) {
         const { message } = await action.mutateAsync({ id: result.id, action: 'submit' })
-        toast.success(message ?? 'Offer submitted for approval.')
+        toast.success(message ?? 'Đã gửi thư mời đi duyệt.')
       } else {
-        toast.success('Draft saved.')
+        toast.success('Đã lưu bản nháp.')
       }
       onClose()
     } catch (error) {
@@ -125,46 +126,48 @@ function TermsForm({ applicationId, candidateName, offer, onClose, start }: Offe
     <Dialog
       open
       onOpenChange={(open) => !open && onClose()}
-      title={`Offer for ${candidateName}`}
-      description={`Team: ${start.team?.name ?? '—'} · Salary range of the job: ${salaryRange(start.jobSalary)}`}
+      title={`Thư mời cho ${candidateName}`}
+      description={`Phòng ban: ${start.team?.name ?? '—'} · Mức lương của tin: ${salaryRange(start.jobSalary)}`}
       footer={
         <>
           <Button variant="outline" disabled={isSubmitting} onClick={() => saveAs(false)}>
-            Save draft
+            Lưu bản nháp
           </Button>
           <Button loading={isSubmitting} onClick={() => saveAs(true)}>
-            Submit for approval
+            Gửi duyệt
           </Button>
         </>
       }
     >
       <div className="grid grid-cols-1 gap-4">
         <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_7rem]">
-          <Field label="Base salary" required hint="Gross per month" error={errors.baseSalary?.message}>
+          <Field label="Lương cơ bản" required hint="Trước thuế, mỗi tháng" error={errors.baseSalary?.message}>
             {(field) => <Input {...field} {...register('baseSalary')} inputMode="decimal" />}
           </Field>
           <Controller
             control={control}
             name="currency"
             render={({ field }) => (
-              <Field label="Currency" required>
+              <Field label="Loại tiền" required>
                 {(props) => <Select {...props} value={field.value} onValueChange={field.onChange} options={CURRENCIES.map((value) => ({ value, label: value }))} />}
               </Field>
             )}
           />
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Start date" required error={errors.startDate?.message}>
-            {(field) => <Input {...field} {...register('startDate')} type="date" min={businessToday()} />}
+          <Field label="Ngày bắt đầu" required error={errors.startDate?.message}>
+            {(field) => (
+              <Controller name="startDate" control={control} render={({ field: { value, onChange, onBlur } }) => <DateInput {...field} min={businessToday()} value={value} onChange={onChange} onBlur={onBlur} />} />
+            )}
           </Field>
-          <Field label="Validity (days)" required hint="1 to 14, counted from the day of sending" error={errors.validityDays?.message}>
+          <Field label="Số ngày hiệu lực" required hint="Từ 1 đến 14, tính từ ngày gửi" error={errors.validityDays?.message}>
             {(field) => <Input {...field} {...register('validityDays')} type="number" min={1} max={14} />}
           </Field>
         </div>
-        <Field label="Notes to candidate" hint="Shown in the offer email" error={errors.candidateNotes?.message}>
+        <Field label="Ghi chú cho ứng viên" hint="Hiện trong email mời nhận việc" error={errors.candidateNotes?.message}>
           {(field) => <Textarea {...field} {...register('candidateNotes')} maxLength={2000} />}
         </Field>
-        <Field label="Internal notes" hint="Shown to approvers only" error={errors.internalNotes?.message}>
+        <Field label="Ghi chú nội bộ" hint="Chỉ người duyệt thấy" error={errors.internalNotes?.message}>
           {(field) => <Textarea {...field} {...register('internalNotes')} maxLength={2000} />}
         </Field>
         <ApprovalPreview applicationId={applicationId} terms={useWatch({ control })} />
@@ -184,7 +187,7 @@ function ApprovalPreview({ applicationId, terms }: { applicationId: number; term
   const { data, error } = useRequiredApprovals(applicationId, salary, terms.currency ?? 'VND')
   return (
     <div className="grid gap-1 rounded-md bg-muted/60 p-3 text-sm" aria-live="polite">
-      <p className="font-medium">Required approvals</p>
+      <p className="font-medium">Cần những người sau duyệt</p>
       {error ? (
         <p className="text-destructive">{errorMessage(error)}</p>
       ) : salary !== null && data ? (
@@ -196,7 +199,7 @@ function ApprovalPreview({ applicationId, terms }: { applicationId: number; term
           ))}
         </ol>
       ) : (
-        <p className="text-muted-foreground">Enter the salary to see who has to approve.</p>
+        <p className="text-muted-foreground">Nhập mức lương để biết ai cần duyệt.</p>
       )}
     </div>
   )

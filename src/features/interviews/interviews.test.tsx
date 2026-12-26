@@ -29,13 +29,13 @@ async function invite() {
 
 it('previews and publishes booking slots', async () => {
   const user = open('/interviews/slots?jobId=1')
-  await user.type(await screen.findByLabelText(/^Interviewer name/, {}, LOAD), 'Sample Interviewer')
-  await user.type(screen.getByLabelText(/^Interviewer email/), 'interviewer@example.com')
-  await user.type(screen.getByLabelText(/^Location/), 'Room 1')
-  await user.click(screen.getByRole('button', { name: 'Preview times' }))
+  await user.type(await screen.findByLabelText(/^Tên người phỏng vấn/, {}, LOAD), 'Sample Interviewer')
+  await user.type(screen.getByLabelText(/^Email người phỏng vấn/), 'interviewer@example.com')
+  await user.type(screen.getByLabelText(/^Địa điểm/), 'Room 1')
+  await user.click(screen.getByRole('button', { name: 'Xem trước khung giờ' }))
   // 09:00 to 17:00, 60 minutes and a break of 15
-  await user.click(await screen.findByRole('button', { name: 'Publish 6 slots' }))
-  expect(await screen.findByText('6 slots published.')).toBeInTheDocument()
+  await user.click(await screen.findByRole('button', { name: 'Đăng 6 khung giờ' }))
+  expect(await screen.findByText('Đã đăng 6 khung giờ.')).toBeInTheDocument()
 })
 
 it('lets a candidate book, and move the interview once', async () => {
@@ -47,13 +47,13 @@ it('lets a candidate book, and move the interview once', async () => {
   const user = open(`/interview-bookings/${id}`, 'RECRUITER', { keepData: true })
   const choose = async (slot: Slot) => {
     await user.click(await screen.findByRole('button', { name: `${formatTime(slot.startsAt)}–${formatTime(slot.endsAt)}` }, LOAD))
-    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm' }))
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Xác nhận' }))
   }
   await choose(first)
-  expect(await screen.findByRole('heading', { name: 'Your interview' })).toBeInTheDocument()
-  await user.click(await screen.findByRole('button', { name: 'Choose another time' }))
+  expect(await screen.findByRole('heading', { name: 'Lịch phỏng vấn của bạn' })).toBeInTheDocument()
+  await user.click(await screen.findByRole('button', { name: 'Chọn giờ khác' }))
   await choose(second)
-  expect(await screen.findByText('To change it, please contact the recruiter.')).toBeInTheDocument()
+  expect(await screen.findByText('Muốn đổi giờ, vui lòng liên hệ nhân viên tuyển dụng.')).toBeInTheDocument()
 })
 
 it('offers a time once when two interviewers are free', async () => {
@@ -68,14 +68,14 @@ it('offers a time once when two interviewers are free', async () => {
 
 it('sends results of completed technical interviews only', async () => {
   const user = open('/interviews')
-  expect(await screen.findByLabelText('Select Candidate Four, Technical', {}, LOAD)).toBeDisabled()
-  await user.click(screen.getByLabelText('Select Candidate Five, Technical'))
-  await user.click(screen.getByRole('button', { name: 'Send results (1)' }))
-  await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Send results' }))
-  expect(await screen.findByText('1 email is being sent.')).toBeInTheDocument()
+  expect(await screen.findByLabelText('Chọn Candidate Four, Kỹ thuật', {}, LOAD)).toBeDisabled()
+  await user.click(screen.getByLabelText('Chọn Candidate Five, Kỹ thuật'))
+  await user.click(screen.getByRole('button', { name: 'Gửi kết quả' }))
+  await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Gửi kết quả' }))
+  expect(await screen.findByText('Đang gửi 1 email.')).toBeInTheDocument()
 })
 
 it('has no booking slots page for hiring managers', async () => {
   open('/interviews/slots', 'HIRING_MANAGER')
-  expect(await screen.findByRole('heading', { name: 'Job Management' }, LOAD)).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: /^Chào/ }, LOAD)).toBeInTheDocument()
 })

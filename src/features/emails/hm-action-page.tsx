@@ -14,7 +14,7 @@ export function HmActionPage() {
   const token = useParams().token!
   const { data, error } = useHmAction(token)
   if (data) return <Decision action={data} token={token} />
-  if (error) return <ErrorState title="This link could not be opened" error={error} />
+  if (error) return <ErrorState title="Không mở được link này" error={error} />
   return <Skeleton className="mx-auto my-10 h-96 max-w-2xl" />
 }
 
@@ -41,13 +41,13 @@ function Decision({ action, token }: { action: HmAction; token: string }) {
       </section>
       {answer.isSuccess || action.decision ? (
         <p role="status" className="rounded-xl border bg-card p-6 font-medium">
-          {answer.isSuccess ? 'Thank you, your decision has been recorded.' : `This profile was already ${action.decision === 'APPROVE' ? 'approved' : 'rejected'}.`}
+          {answer.isSuccess ? 'Cảm ơn bạn, quyết định đã được ghi lại.' : `Hồ sơ này đã được ${action.decision === 'APPROVE' ? 'duyệt' : 'từ chối'}.`}
         </p>
       ) : !action.usable ? (
-        <p className="rounded-xl border bg-card p-6">This link can no longer be used. Please sign in to the portal to decide.</p>
+        <p className="rounded-xl border bg-card p-6">Link này không còn dùng được. Hãy đăng nhập trang quản lý để quyết định.</p>
       ) : (
         <section className="grid gap-4">
-          <NoteField label="Comment" value={comment} onChange={setComment} />
+          <NoteField label="Nhận xét" value={comment} onChange={setComment} />
           {answer.error && (
             <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-800">
               {errorMessage(answer.error)}
@@ -55,13 +55,13 @@ function Decision({ action, token }: { action: HmAction; token: string }) {
           )}
           <div className="flex flex-wrap gap-3">
             <Button variant={suggested === 'REJECT' ? 'outline' : 'success'} loading={answer.isPending} onClick={() => decide('APPROVE')}>
-              Approve
+              Duyệt
             </Button>
             <Button variant={suggested === 'REJECT' ? 'destructive' : 'outline'} loading={answer.isPending} onClick={() => decide('REJECT')}>
-              Reject
+              Từ chối
             </Button>
           </div>
-          <p className="text-xs text-muted-foreground">You can answer once, until {formatDateTime(action.expiresAt)} (GMT+7).</p>
+          <p className="text-xs text-muted-foreground">Bạn trả lời được một lần, trước {formatDateTime(action.expiresAt)} (giờ Việt Nam).</p>
         </section>
       )}
     </div>

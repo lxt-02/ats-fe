@@ -30,7 +30,7 @@ export function ImportCvsPage() {
   const add = (picked: File[]) => {
     const known = new Set(files.map(keyOf))
     const next = [...files, ...picked.filter((file) => !known.has(keyOf(file)))]
-    if (next.length > MAX_FILES) toast.error(`At most ${MAX_FILES} files at once. The rest were not added.`)
+    if (next.length > MAX_FILES) toast.error(`Mỗi lần tối đa ${MAX_FILES} file. Các file còn lại chưa được thêm.`)
     setFiles(next.slice(0, MAX_FILES))
   }
   const submit = () =>
@@ -40,10 +40,10 @@ export function ImportCvsPage() {
     <div className="mx-auto grid w-full max-w-4xl grid-cols-1 gap-6">
       <header className="grid gap-2">
         <Link to="/candidates" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="size-4" /> Back to candidates
+          <ArrowLeft className="size-4" /> Về danh sách ứng viên
         </Link>
-        <h1 className="text-2xl font-semibold tracking-tight">Import Candidate CV</h1>
-        <p className="text-sm text-muted-foreground">Upload single or multiple CV files to the ATS talent pool</p>
+        <h1 className="text-2xl font-semibold tracking-tight">Nhập CV ứng viên</h1>
+        <p className="text-sm text-muted-foreground">Tải lên một hoặc nhiều file CV</p>
       </header>
 
       {upload.data ? (
@@ -57,22 +57,22 @@ export function ImportCvsPage() {
         />
       ) : (
         <section className="grid grid-cols-1 gap-5 rounded-xl border bg-card p-6 shadow-xs">
-          <Field label="Add to job" hint="With a job, each CV also becomes a new application in its pipeline." className="sm:max-w-md">
+          <Field label="Thêm vào tin tuyển dụng" hint="Nếu chọn một tin, mỗi CV sẽ thành một đơn mới trong quy trình của tin đó." className="sm:max-w-md">
             {(control) => (
               <Combobox
                 {...control}
                 value={jobId}
                 onValueChange={setJobId}
-                options={[{ value: NO_JOB, label: 'Talent pool only' }, ...(jobs.data ?? []).map((job) => ({ value: String(job.id), label: job.title }))]}
-                placeholder="Choose a job"
-                searchPlaceholder="Search jobs..."
-                emptyText="No published job found."
+                options={[{ value: NO_JOB, label: 'Chỉ lưu hồ sơ ứng viên' }, ...(jobs.data ?? []).map((job) => ({ value: String(job.id), label: job.title }))]}
+                placeholder="Chọn tin tuyển dụng"
+                searchPlaceholder="Tìm tin tuyển dụng..."
+                emptyText="Không tìm thấy tin đang đăng."
               />
             )}
           </Field>
           <FileDrop
-            title="Drag & drop your CV files here"
-            hint={`Supported formats: PDF, DOCX · Max size: 5MB per file · Maximum ${MAX_FILES} files at once`}
+            title="Kéo thả file CV vào đây"
+            hint={`Định dạng: PDF, DOCX · Tối đa 5MB mỗi file · Tối đa ${MAX_FILES} file mỗi lần`}
             accept=".pdf,.docx"
             multiple
             onFiles={add}
@@ -87,26 +87,26 @@ export function ImportCvsPage() {
                       <FileTypeIcon name={file.name} />
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-medium">{file.name}</p>
-                        <p className={cn('text-xs', problem ? 'text-destructive' : 'text-success')}>{problem ?? 'Ready to import'}</p>
+                        <p className={cn('text-xs', problem ? 'text-destructive' : 'text-success')}>{problem ?? 'Sẵn sàng để nhập'}</p>
                       </div>
                       <span className="text-muted-foreground">{formatSize(file.size)}</span>
-                      <Button variant="ghost" size="icon" aria-label={`Remove ${file.name}`} disabled={upload.isPending} onClick={() => setFiles(files.filter((item) => item !== file))}>
+                      <Button variant="ghost" size="icon" aria-label={`Bỏ ${file.name}`} disabled={upload.isPending} onClick={() => setFiles(files.filter((item) => item !== file))}>
                         <X />
                       </Button>
                     </li>
                   )
                 })}
               </ul>
-              <CheckboxField label="I confirm that these candidates have agreed to the use of their data for recruitment." required checked={agreed} onCheckedChange={setAgreed} />
+              <CheckboxField label="Tôi xác nhận các ứng viên này đã đồng ý cho dùng dữ liệu của họ để tuyển dụng." required checked={agreed} onCheckedChange={setAgreed} />
               <div className="flex flex-wrap items-center justify-end gap-2">
                 <p className="mr-auto text-sm">
-                  {valid.length} ready · {files.length - valid.length} rejected
+                  {valid.length} sẵn sàng · {files.length - valid.length} không hợp lệ
                 </p>
                 <Button variant="outline" disabled={upload.isPending} onClick={() => setFiles([])}>
-                  Clear all
+                  Bỏ hết
                 </Button>
                 <Button disabled={valid.length === 0 || !agreed} loading={upload.isPending} onClick={submit}>
-                  Upload {valid.length} valid {valid.length === 1 ? 'file' : 'files'}
+                  Tải lên {valid.length} file hợp lệ
                 </Button>
               </div>
             </>
@@ -122,10 +122,10 @@ function Results({ result, onAgain }: { result: ImportResult; onAgain: () => voi
     <section className="grid grid-cols-1 gap-5 rounded-xl border bg-card p-6 shadow-xs">
       <div>
         <h2 className="font-semibold">
-          {result.imported} imported{result.failed > 0 && `, ${result.failed} failed`}
+          {result.imported} đã nhập{result.failed > 0 && `, ${result.failed} lỗi`}
         </h2>
         {result.imported > 0 && (
-          <p className="text-sm text-muted-foreground">Contact details and skills are being read from the CVs. Open a candidate to check them.</p>
+          <p className="text-sm text-muted-foreground">Hệ thống đang đọc thông tin liên hệ và kỹ năng từ CV. Hãy mở từng ứng viên để kiểm tra.</p>
         )}
       </div>
       <ul className="divide-y rounded-lg border text-sm">
@@ -138,7 +138,7 @@ function Results({ result, onAgain }: { result: ImportResult; onAgain: () => voi
             </div>
             {item.candidateId !== null && (
               <Button asChild size="sm" variant="outline">
-                <Link to={`/candidates/${item.candidateId}`}>Review</Link>
+                <Link to={`/candidates/${item.candidateId}`}>Kiểm tra</Link>
               </Button>
             )}
           </li>
@@ -146,10 +146,10 @@ function Results({ result, onAgain }: { result: ImportResult; onAgain: () => voi
       </ul>
       <div className="flex justify-end gap-2">
         <Button variant="outline" onClick={onAgain}>
-          Import more
+          Nhập thêm
         </Button>
         <Button asChild>
-          <Link to="/candidates">Go to candidates</Link>
+          <Link to="/candidates">Đến danh sách ứng viên</Link>
         </Button>
       </div>
     </section>

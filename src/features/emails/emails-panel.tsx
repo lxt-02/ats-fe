@@ -22,7 +22,7 @@ export function EmailsPanel({ application, canShare }: { application: Applicatio
     share.reset()
   }
   return (
-    <Panel title="Emails">
+    <Panel title="Email">
       {emails ? (
         emails.length > 0 ? (
           <ul className="grid gap-3 text-sm">
@@ -37,23 +37,23 @@ export function EmailsPanel({ application, canShare }: { application: Applicatio
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">No emails yet.</p>
+          <p className="text-sm text-muted-foreground">Chưa có email nào.</p>
         )
       ) : error ? (
-        <p className="text-sm text-muted-foreground">{isUnavailable(error) ? 'The email service is not available at the moment.' : errorMessage(error)}</p>
+        <p className="text-sm text-muted-foreground">{isUnavailable(error) ? 'Hiện chưa kết nối được với dịch vụ email.' : errorMessage(error)}</p>
       ) : (
         <Skeleton className="h-10" />
       )}
       {canShare && (
         <Button variant="outline" size="sm" className="justify-self-start" onClick={() => setSharing(true)}>
-          <Send /> Share with hiring manager
+          <Send /> Gửi cho trưởng bộ phận xem
         </Button>
       )}
       {sharing && (
         <FormDialog
-          title="Share this profile with the hiring manager?"
-          description="They get an email with the profile and can approve or reject from it."
-          submitLabel="Share"
+          title="Gửi hồ sơ này cho trưởng bộ phận?"
+          description="Họ nhận email có hồ sơ và có thể duyệt hoặc từ chối ngay trong email."
+          submitLabel="Gửi"
           pending={share.isPending}
           error={share.error}
           onClose={close}
@@ -62,7 +62,7 @@ export function EmailsPanel({ application, canShare }: { application: Applicatio
               { applicationId: application.id, message: message.trim() || undefined },
               {
                 onSuccess: () => {
-                  toast.success('The profile is being sent to the hiring manager.')
+                  toast.success('Đang gửi hồ sơ cho trưởng bộ phận.')
                   setMessage('')
                   close()
                 },
@@ -70,7 +70,7 @@ export function EmailsPanel({ application, canShare }: { application: Applicatio
             )
           }
         >
-          <NoteField label="Message" value={message} onChange={setMessage} />
+          <NoteField label="Lời nhắn" value={message} onChange={setMessage} />
         </FormDialog>
       )}
     </Panel>

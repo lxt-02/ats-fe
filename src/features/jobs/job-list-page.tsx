@@ -1,4 +1,4 @@
-import { Briefcase, ChevronDown, CircleX, Clock, FileText, Globe, Plus, Search, type LucideIcon } from 'lucide-react'
+import { Briefcase, Ellipsis, Eye, EyeOff, Pencil, Plus, RotateCcw, Search, Trash2 } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -11,7 +11,8 @@ import { Input } from '@/components/ui/input'
 import { Pagination } from '@/components/ui/pagination'
 import { Skeleton } from '@/components/ui/skeleton'
 import { errorMessage } from '@/lib/api'
-import { formatDate, humanize } from '@/lib/format'
+import { formatDate } from '@/lib/format'
+import { humanize } from '@/lib/labels'
 import { useSessionUser } from '@/lib/session'
 import { useDebouncedValue } from '@/lib/use-debounced-value'
 import { cn } from '@/lib/utils'
@@ -21,11 +22,11 @@ import { JobStatusBadge } from './job-status-badge'
 import { JOB_STATUSES, type BulkAction, type JobListItem, type JobStats, type JobStatus } from './types'
 
 const TABS: { status: JobStatus | null; label: string; count: keyof JobStats }[] = [
-  { status: null, label: 'All', count: 'total' },
-  { status: 'PUBLISHED', label: 'Published', count: 'published' },
-  { status: 'DRAFT', label: 'Draft', count: 'draft' },
-  { status: 'PENDING_APPROVAL', label: 'Pending', count: 'pendingApproval' },
-  { status: 'CLOSED', label: 'Closed', count: 'closed' },
+  { status: null, label: 'Tất cả', count: 'total' },
+  { status: 'PUBLISHED', label: 'Đang đăng', count: 'published' },
+  { status: 'DRAFT', label: 'Bản nháp', count: 'draft' },
+  { status: 'PENDING_APPROVAL', label: 'Chờ duyệt', count: 'pendingApproval' },
+  { status: 'CLOSED', label: 'Đã đóng', count: 'closed' },
 ]
 
 export function JobListPage() {
@@ -86,31 +87,23 @@ export function JobListPage() {
     <div className="grid grid-cols-1 gap-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Job Management</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Tin tuyển dụng</h1>
           <p className="text-sm text-muted-foreground">
-            {canManage ? 'Manage and publish your job requisitions' : 'Requisitions where you are the hiring manager'}
+            {canManage ? 'Tạo, đăng và theo dõi các tin tuyển dụng của bạn' : 'Các tin tuyển dụng mà bạn là trưởng bộ phận'}
           </p>
         </div>
         {canManage && (
           <Button asChild>
             <Link to="/jobs/new">
-              <Plus /> Create new job
+              <Plus /> Tạo tin mới
             </Link>
           </Button>
         )}
       </header>
 
-      <section aria-label="Job totals" className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <StatCard icon={Briefcase} label="Total jobs" value={stats.data?.total} tone="bg-indigo-50 text-indigo-700" />
-        <StatCard icon={Globe} label="Published" value={stats.data?.published} tone="bg-emerald-50 text-emerald-700" />
-        <StatCard icon={FileText} label="Draft" value={stats.data?.draft} tone="bg-amber-50 text-amber-700" />
-        <StatCard icon={Clock} label="Pending approval" value={stats.data?.pendingApproval} tone="bg-blue-50 text-blue-700" />
-        <StatCard icon={CircleX} label="Closed" value={stats.data?.closed} tone="bg-slate-100 text-slate-600" />
-      </section>
-
       <section className="overflow-hidden rounded-xl border bg-card shadow-xs">
         <div className="flex flex-wrap items-center gap-3 border-b p-3">
-          <div role="group" aria-label="Filter by status" className="flex max-w-full gap-1 overflow-x-auto p-0.5">
+          <div role="group" aria-label="Lọc theo trạng thái" className="flex max-w-full gap-1 overflow-x-auto p-0.5">
             {TABS.map((tab) => (
               <button
                 key={tab.label}
@@ -137,47 +130,49 @@ export function JobListPage() {
               <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 type="search"
-                aria-label="Search jobs"
-                placeholder="Search jobs..."
+                aria-label="Tìm tin tuyển dụng"
+                placeholder="Tìm tin tuyển dụng..."
                 maxLength={200}
                 className="pl-9"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
               />
             </div>
-            {canManage && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" disabled={selectedHere.length === 0}>
-                    Bulk actions{selectedHere.length > 0 && ` (${selectedHere.length})`} <ChevronDown />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent>
-                  <DropdownMenuItem onSelect={() => setBulk('PUBLISH')}>Publish selected</DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => setBulk('CLOSE')}>Close selected</DropdownMenuItem>
-                  <DropdownMenuItem destructive onSelect={() => setBulk('DELETE')}>
-                    Delete selected
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
           </div>
         </div>
 
+        {canManage && selectedHere.length > 0 && (
+          <div role="region" aria-label="Các tin đã chọn" className="flex flex-wrap items-center gap-2 border-b bg-secondary px-4 py-2">
+            <p className="mr-2 text-sm font-medium">Đã chọn {selectedHere.length} tin</p>
+            <Button size="sm" onClick={() => setBulk('PUBLISH')}>
+              Đăng tin
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setBulk('CLOSE')}>
+              Đóng tin
+            </Button>
+            <Button size="sm" variant="outline" className="text-destructive" onClick={() => setBulk('DELETE')}>
+              Xóa
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => setSelected([])}>
+              Bỏ chọn
+            </Button>
+          </div>
+        )}
+
         {jobs.error ? (
           <div className="grid justify-items-center gap-3 px-4 py-16 text-center">
-            <p className="font-medium">Jobs could not be loaded</p>
+            <p className="font-medium">Không tải được tin tuyển dụng</p>
             <p className="text-sm text-muted-foreground">{errorMessage(jobs.error)}</p>
             <Button variant="outline" onClick={() => jobs.refetch()}>
-              Try again
+              Thử lại
             </Button>
           </div>
         ) : jobs.data && items.length === 0 ? (
           <div className="grid justify-items-center gap-2 px-4 py-16 text-center">
             <Briefcase className="size-8 text-muted-foreground" />
-            <p className="font-medium">No jobs found</p>
+            <p className="font-medium">Không tìm thấy tin tuyển dụng</p>
             <p className="text-sm text-muted-foreground">
-              {urlKeyword || status ? 'Try another search or status.' : 'Jobs appear here once they are created.'}
+              {urlKeyword || status ? 'Hãy thử từ khóa hoặc trạng thái khác.' : 'Tin tuyển dụng sẽ hiện ở đây sau khi được tạo.'}
             </p>
           </div>
         ) : (
@@ -188,14 +183,14 @@ export function JobListPage() {
                   {canManage && (
                     <th className="w-12 py-3 pl-4">
                       <Checkbox
-                        aria-label="Select all jobs on this page"
+                        aria-label="Chọn mọi tin trên trang này"
                         checked={selectedHere.length === 0 ? false : selectedHere.length === items.length || 'indeterminate'}
                         onCheckedChange={(checked) => setSelected(checked === true ? items.map((job) => job.id) : [])}
                       />
                     </th>
                   )}
-                  {['Job title', 'Department', 'Status', 'Applications', 'Posted', 'Deadline', 'Actions'].map((heading) => (
-                    <th key={heading} scope="col" className={cn('px-4 py-3', heading === 'Applications' && 'text-right')}>
+                  {['Tên công việc', 'Phòng ban', 'Trạng thái', 'Số đơn', 'Ngày đăng', 'Hạn nộp', 'Thao tác'].map((heading) => (
+                    <th key={heading} scope="col" className={cn('px-4 py-3', (heading === 'Số đơn' || heading === 'Thao tác') && 'text-right')}>
                       {heading}
                     </th>
                   ))}
@@ -215,7 +210,7 @@ export function JobListPage() {
                     {canManage && (
                       <td className="py-3 pl-4">
                         <Checkbox
-                          aria-label={`Select ${job.title}`}
+                          aria-label={`Chọn ${job.title}`}
                           checked={selected.includes(job.id)}
                           onCheckedChange={(checked) =>
                             setSelected(checked === true ? [...selected, job.id] : selected.filter((id) => id !== job.id))
@@ -252,27 +247,13 @@ export function JobListPage() {
         )}
 
         {jobs.data && jobs.data.totalElements > 0 && (
-          <Pagination noun="jobs" size={PAGE_SIZE} page={jobs.data.page} totalPages={jobs.data.totalPages} total={jobs.data.totalElements} onPage={(next) => show(status, next)} />
+          <Pagination noun="tin" size={PAGE_SIZE} page={jobs.data.page} totalPages={jobs.data.totalPages} total={jobs.data.totalElements} onPage={(next) => show(status, next)} />
         )}
       </section>
 
       {dialog?.type === 'publish' && <PublishDialog jobId={dialog.job.id} onClose={() => setDialog(null)} />}
       {dialog?.type === 'delete' && <DeleteJobDialog jobId={dialog.job.id} title={dialog.job.title} onClose={() => setDialog(null)} />}
       {bulk && <BulkDialog action={bulk} jobs={items.filter((job) => selectedHere.includes(job.id))} onClose={() => setBulk(null)} onDone={() => setSelected([])} />}
-    </div>
-  )
-}
-
-function StatCard({ icon: Icon, label, value, tone }: { icon: LucideIcon; label: string; value: number | undefined; tone: string }) {
-  return (
-    <div className="flex items-center gap-3 rounded-xl border bg-card p-4 shadow-xs">
-      <span className={cn('grid size-10 shrink-0 place-items-center rounded-lg', tone)}>
-        <Icon className="size-5" />
-      </span>
-      <div className="min-w-0">
-        <p className="truncate text-xs text-muted-foreground">{label}</p>
-        <p className="text-xl font-semibold tabular-nums">{value ?? '–'}</p>
-      </div>
     </div>
   )
 }
@@ -285,42 +266,59 @@ function RowActions({ job, canManage, onDialog }: { job: JobListItem; canManage:
   if (!canManage) {
     return (
       <Button asChild size="sm" variant="outline">
-        <Link to={`/jobs/${job.id}`}>{job.status === 'PENDING_APPROVAL' ? 'Review' : 'View'}</Link>
+        <Link to={`/jobs/${job.id}`}>{job.status === 'PENDING_APPROVAL' ? 'Xem và duyệt' : 'Xem'}</Link>
       </Button>
     )
   }
+  const canDelete = job.status === 'DRAFT' && job.applicationCount === 0
   return (
-    <div className="flex gap-2">
+    <div className="flex items-center justify-end gap-1">
       {job.status === 'DRAFT' && (
-        <Button size="sm" variant="success" onClick={() => onDialog('publish')}>
-          Publish
+        <Button size="sm" onClick={() => onDialog('publish')}>
+          Đăng tin
         </Button>
       )}
-      {job.status === 'PUBLISHED' && (
-        <Button size="sm" variant="outline" className="text-destructive" loading={action.isPending} onClick={() => run('unpublish', 'Job removed from the Career Site.')}>
-          Unpublish
-        </Button>
-      )}
-      {job.status === 'CLOSED' && (
-        <>
-          <Button size="sm" variant="outline-primary" loading={action.isPending} onClick={() => run('reopen', 'Job reopened as a draft.')}>
-            Reopen
-          </Button>
-          <Button asChild size="sm" variant="outline">
-            <Link to={`/jobs/${job.id}`}>View</Link>
-          </Button>
-        </>
-      )}
-      {job.status !== 'CLOSED' && (
+      {(job.status === 'PUBLISHED' || job.applicationCount > 0) && (
         <Button asChild size="sm" variant="outline">
-          <Link to={`/jobs/${job.id}/edit`}>Edit</Link>
+          <Link to={`/pipeline?jobId=${job.id}`}>Xem ứng viên</Link>
         </Button>
       )}
-      {job.status === 'DRAFT' && job.applicationCount === 0 && (
-        <Button size="sm" variant="ghost" className="text-destructive" onClick={() => onDialog('delete')}>
-          Delete
-        </Button>
-      )}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button size="icon" variant="ghost" aria-label={`Thao tác khác với ${job.title}`} loading={action.isPending}>
+            {!action.isPending && <Ellipsis />}
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem asChild>
+            <Link to={`/jobs/${job.id}`}>
+              <Eye /> Xem chi tiết
+            </Link>
+          </DropdownMenuItem>
+          {job.status !== 'CLOSED' && (
+            <DropdownMenuItem asChild>
+              <Link to={`/jobs/${job.id}/edit`}>
+                <Pencil /> Sửa
+              </Link>
+            </DropdownMenuItem>
+          )}
+          {job.status === 'CLOSED' && (
+            <DropdownMenuItem onSelect={() => run('reopen', 'Đã mở lại tin thành bản nháp.')}>
+              <RotateCcw /> Mở lại
+            </DropdownMenuItem>
+          )}
+          {job.status === 'PUBLISHED' && (
+            <DropdownMenuItem onSelect={() => run('unpublish', 'Đã gỡ tin khỏi trang tuyển dụng.')}>
+              <EyeOff /> Gỡ tin
+            </DropdownMenuItem>
+          )}
+          {canDelete && (
+            <DropdownMenuItem destructive onSelect={() => onDialog('delete')}>
+              <Trash2 /> Xóa
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   )
 }
@@ -336,10 +334,10 @@ function BulkDialog({ action, jobs, onClose, onDone }: { action: BulkAction; job
       {
         onSuccess: (result) => {
           onDone()
-          if (result.succeeded > 0) toast.success(`${verb}: ${result.succeeded} done.`)
+          if (result.succeeded > 0) toast.success(`${verb}: đã xong ${result.succeeded}.`)
           const failed = result.results.filter((item) => !item.success)
           if (failed.length === 0) return onClose()
-          setFailures(failed.map((item) => `${titles.get(item.jobId) ?? `#${item.jobId}`}: ${item.message ?? 'not changed'}`))
+          setFailures(failed.map((item) => `${titles.get(item.jobId) ?? `#${item.jobId}`}: ${item.message ?? 'chưa thay đổi'}`))
         },
         onError: (cause) => toast.error(errorMessage(cause)),
       },
@@ -349,7 +347,7 @@ function BulkDialog({ action, jobs, onClose, onDone }: { action: BulkAction; job
 
   if (failures) {
     return (
-      <Dialog open onOpenChange={onClose} title={`${failures.length} not changed`} footer={<Button onClick={onClose}>OK</Button>}>
+      <Dialog open onOpenChange={onClose} title={`${failures.length} tin chưa thay đổi`} footer={<Button onClick={onClose}>Đã hiểu</Button>}>
         <ul className="grid list-disc gap-2 pl-5 text-sm">
           {failures.map((failure) => (
             <li key={failure}>{failure}</li>
@@ -362,12 +360,12 @@ function BulkDialog({ action, jobs, onClose, onDone }: { action: BulkAction; job
     <Dialog
       open
       onOpenChange={(open) => !open && onClose()}
-      title={`${verb} ${titles.size} ${titles.size === 1 ? 'job' : 'jobs'}?`}
+      title={`${verb}: ${titles.size} tin?`}
       description={[...titles.values()].join(', ')}
       footer={
         <>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            Hủy
           </Button>
           <Button variant={action === 'DELETE' ? 'destructive' : 'default'} loading={bulk.isPending} onClick={run}>
             {verb}

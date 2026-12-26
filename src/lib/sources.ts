@@ -1,14 +1,14 @@
-import { humanize } from './format'
+import { humanize } from './labels'
 
 /** Answers to "How did you hear about us?" */
 export const SOURCES = [
   { value: 'LINKEDIN', label: 'LinkedIn' },
-  { value: 'COMPANY_WEBSITE', label: 'Company website' },
+  { value: 'COMPANY_WEBSITE', label: 'Trang tuyển dụng công ty' },
   { value: 'VIETNAMWORKS', label: 'VietnamWorks' },
   { value: 'TOPCV', label: 'TopCV' },
-  { value: 'EMPLOYEE_REFERRAL', label: 'Employee referral' },
-  { value: 'JOB_FAIR', label: 'Job fair' },
-  { value: 'OTHER', label: 'Other' },
+  { value: 'EMPLOYEE_REFERRAL', label: 'Nhân viên giới thiệu' },
+  { value: 'JOB_FAIR', label: 'Ngày hội việc làm' },
+  { value: 'OTHER', label: 'Nguồn khác' },
 ]
 
 /** The reports write the same source as "Company Website". */

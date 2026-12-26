@@ -14,8 +14,8 @@ import { useOfferPolicy, useSaveOfferPolicy, type OfferPolicy } from './api'
 export function OfferPolicyPage() {
   return (
     <>
-      <PageHeader title="Offer approval" description="The hiring manager approves every offer. The HR director also approves offers above the salary of the job, or above these limits when the job has no maximum." />
-      <Loaded query={useOfferPolicy()} noun="settings">
+      <PageHeader title="Duyệt thư mời nhận việc" description="Trưởng bộ phận duyệt mọi thư mời. Giám đốc nhân sự duyệt thêm khi lương cao hơn mức của tin tuyển dụng, hoặc cao hơn các mức dưới đây khi tin không ghi lương tối đa." />
+      <Loaded query={useOfferPolicy()} noun="cài đặt">
         {(policy) => <PolicyForm policy={policy} />}
       </Loaded>
     </>
@@ -32,21 +32,21 @@ function PolicyForm({ policy }: { policy: OfferPolicy }) {
       className="grid gap-6"
       onSubmit={(event) => {
         event.preventDefault()
-        save.mutate({ hrDirectorEmail: email.trim(), defaultValidityDays: days, limits }, { onSuccess: () => toast.success('Offer approval saved. It applies to offers submitted from now on.'), onError: toastError })
+        save.mutate({ hrDirectorEmail: email.trim(), defaultValidityDays: days, limits }, { onSuccess: () => toast.success('Đã lưu. Áp dụng cho các thư mời gửi duyệt từ bây giờ.'), onError: toastError })
       }}
     >
-      <Panel title="Approval">
+      <Panel title="Người duyệt">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Email address of the HR director" required hint="Gets a link to decide, no account needed">
+          <Field label="Địa chỉ email của giám đốc nhân sự" required hint="Nhận link để duyệt, không cần tài khoản">
             {(control) => <Input {...control} type="email" required maxLength={255} value={email} onChange={(event) => setEmail(event.target.value)} />}
           </Field>
-          <Field label="Default validity (days)" required hint="1 to 14, counted from sending">
+          <Field label="Số ngày hiệu lực mặc định" required hint="Từ 1 đến 14, tính từ ngày gửi">
             {(control) => <Input {...control} type="number" required min={1} max={14} value={days || ''} onChange={(event) => setDays(event.target.valueAsNumber || 0)} />}
           </Field>
         </div>
       </Panel>
-      <Panel title="Salary limits per month">
-        <p className="text-sm text-muted-foreground">Leave a currency empty to always ask the HR director.</p>
+      <Panel title="Mức lương tối đa mỗi tháng">
+        <p className="text-sm text-muted-foreground">Để trống một loại tiền thì luôn cần giám đốc nhân sự duyệt.</p>
         <div className="grid gap-4 sm:grid-cols-2">
           {CURRENCIES.map((currency) => (
             <Field key={currency} label={currency}>
@@ -64,7 +64,7 @@ function PolicyForm({ policy }: { policy: OfferPolicy }) {
         </div>
       </Panel>
       <Button type="submit" className="justify-self-start" loading={save.isPending}>
-        Save
+        Lưu
       </Button>
     </form>
   )

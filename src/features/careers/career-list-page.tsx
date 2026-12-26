@@ -7,14 +7,15 @@ import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EmptyState, ErrorState } from '@/components/ui/state'
-import { formatRelative, humanize } from '@/lib/format'
+import { formatRelative } from '@/lib/format'
+import { humanize } from '@/lib/labels'
 import { JobAlertForm } from './job-alert-form'
 import { useCareerFilters, useCareerJobs, type CareerJobItem } from './api'
 
 const ALL = 'all'
 const SORTS = [
-  { value: 'MOST_RECENT', label: 'Most recent' },
-  { value: 'OLDEST', label: 'Oldest first' },
+  { value: 'MOST_RECENT', label: 'Mới nhất' },
+  { value: 'OLDEST', label: 'Cũ nhất' },
   { value: 'TITLE_ASC', label: 'A-Z' },
   { value: 'TITLE_DESC', label: 'Z-A' },
 ]
@@ -48,8 +49,8 @@ export function CareerListPage() {
   return (
     <>
       <section className="bg-linear-to-br from-[#4338ca] to-[#6d28d9] px-4 py-14 text-center text-white sm:py-16">
-        <h1 className="text-4xl font-bold tracking-tight sm:text-[42px]">Join Our Team</h1>
-        <p className="mt-3 text-white/90">Discover exciting opportunities and build your career with us</p>
+        <h1 className="text-4xl font-bold tracking-tight sm:text-[42px]">Gia nhập cùng chúng tôi</h1>
+        <p className="mt-3 text-white/90">Tìm công việc phù hợp và phát triển sự nghiệp cùng chúng tôi</p>
         <form
           role="search"
           className="mx-auto mt-8 flex max-w-2xl items-center gap-2 rounded-full bg-white p-1.5 pl-5 text-foreground shadow-lg focus-within:ring-4 focus-within:ring-white/40"
@@ -61,35 +62,35 @@ export function CareerListPage() {
           <Search className="size-5 shrink-0 text-muted-foreground" />
           <input
             type="search"
-            aria-label="Search jobs"
+            aria-label="Tìm việc làm"
             maxLength={200}
-            placeholder="Search by job title, skill, or keyword..."
+            placeholder="Tìm theo tên công việc, kỹ năng hoặc từ khóa..."
             value={keyword}
             onChange={(event) => setKeyword(event.target.value)}
             className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
           />
           <Button type="submit" className="rounded-full px-6">
-            Search
+            Tìm kiếm
           </Button>
         </form>
         <div className="mx-auto mt-4 grid max-w-2xl gap-3 text-left text-foreground sm:grid-cols-3">
           <Select
-            aria-label="Department"
+            aria-label="Phòng ban"
             value={search.departmentId || ALL}
             onValueChange={(value) => set('department', value)}
-            options={[{ value: ALL, label: 'All departments' }, ...(filters.data?.departments ?? []).map((item) => ({ value: String(item.id), label: item.name ?? `#${item.id}` }))]}
+            options={[{ value: ALL, label: 'Mọi phòng ban' }, ...(filters.data?.departments ?? []).map((item) => ({ value: String(item.id), label: item.name ?? `#${item.id}` }))]}
           />
           <Select
-            aria-label="Location"
+            aria-label="Địa điểm"
             value={search.location || ALL}
             onValueChange={(value) => set('location', value)}
-            options={[{ value: ALL, label: 'All locations' }, ...(filters.data?.locations ?? []).map((value) => ({ value, label: value }))]}
+            options={[{ value: ALL, label: 'Mọi địa điểm' }, ...(filters.data?.locations ?? []).map((value) => ({ value, label: value }))]}
           />
           <Select
-            aria-label="Employment type"
+            aria-label="Hình thức làm việc"
             value={search.employmentType || ALL}
             onValueChange={(value) => set('type', value)}
-            options={[{ value: ALL, label: 'All types' }, ...(filters.data?.employmentTypes ?? []).map((value) => ({ value, label: humanize(value) }))]}
+            options={[{ value: ALL, label: 'Mọi hình thức' }, ...(filters.data?.employmentTypes ?? []).map((value) => ({ value, label: humanize(value) }))]}
           />
         </div>
       </section>
@@ -97,21 +98,21 @@ export function CareerListPage() {
       <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <h2 className="flex items-center gap-3 text-xl font-semibold">
-            Open Positions
+            Vị trí đang tuyển
             {total !== undefined && (
               <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
-                {total} {total === 1 ? 'opening' : 'openings'}
+                {total} vị trí
               </span>
             )}
           </h2>
           <div className="w-44">
-            <Select aria-label="Sort by" value={search.sort} onValueChange={(value) => set('sort', value)} options={SORTS} />
+            <Select aria-label="Sắp xếp theo" value={search.sort} onValueChange={(value) => set('sort', value)} options={SORTS} />
           </div>
         </div>
 
         {jobs.data ? (
           items.length === 0 ? (
-            <EmptyState icon={BriefcaseBusiness} title={filtered ? 'No positions match your search.' : 'There are no open positions at this time.'}>
+            <EmptyState icon={BriefcaseBusiness} title={filtered ? 'Không có vị trí nào phù hợp.' : 'Hiện chưa có vị trí nào đang tuyển.'}>
               {filtered ? (
                 <Button
                   variant="outline-primary"
@@ -120,10 +121,10 @@ export function CareerListPage() {
                     setParams({})
                   }}
                 >
-                  Clear all filters
+                  Bỏ hết bộ lọc
                 </Button>
               ) : (
-                "Please check back later -- we're always growing!"
+                "Bạn quay lại sau nhé, chúng tôi thường xuyên tuyển thêm người."
               )}
             </EmptyState>
           ) : (
@@ -136,7 +137,7 @@ export function CareerListPage() {
             </ul>
           )
         ) : jobs.error ? (
-          <ErrorState title="Positions could not be loaded" error={jobs.error} onRetry={() => jobs.refetch()} />
+          <ErrorState title="Không tải được danh sách vị trí" error={jobs.error} onRetry={() => jobs.refetch()} />
         ) : (
           <div className="grid gap-5 md:grid-cols-2">
             {Array.from({ length: 4 }, (_, index) => (
@@ -146,7 +147,7 @@ export function CareerListPage() {
         )}
         {jobs.hasNextPage && (
           <Button variant="outline-primary" className="mx-auto mt-8 flex" loading={jobs.isFetchingNextPage} onClick={() => jobs.fetchNextPage()}>
-            Load more positions
+            Xem thêm vị trí
           </Button>
         )}
         <JobAlertForm
@@ -176,14 +177,14 @@ function JobCard({ job }: { job: CareerJobItem }) {
           </span>
         )}
         <span className="flex items-center gap-1">
-          <Clock className="size-4" /> Posted {formatRelative(job.publishedAt)}
+          <Clock className="size-4" /> Đăng {formatRelative(job.publishedAt)}
         </span>
         {job.employmentType && <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-medium text-teal-800 ring-1 ring-teal-200 ring-inset">{humanize(job.employmentType)}</span>}
       </div>
       {job.excerpt && <p className="line-clamp-2 text-sm text-slate-600">{job.excerpt}</p>}
       {job.skills.length > 0 && <SkillChips skills={job.skills} max={3} />}
       <p aria-hidden className="mt-auto flex items-center gap-1 border-t pt-3 text-sm font-medium text-primary">
-        View details <ArrowRight className="size-4" />
+        Xem chi tiết <ArrowRight className="size-4" />
       </p>
     </article>
   )

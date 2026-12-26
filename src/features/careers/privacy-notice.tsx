@@ -12,9 +12,9 @@ export function PrivacyNoticeLink() {
   if (error) {
     return (
       <p className="text-xs text-destructive">
-        The privacy notice could not be loaded.{' '}
+        Không tải được thông báo quyền riêng tư.{' '}
         <button type="button" className={linkClasses} onClick={() => refetch()}>
-          Try again
+          Thử lại
         </button>
       </p>
     )
@@ -22,10 +22,10 @@ export function PrivacyNoticeLink() {
   return (
     <>
       <button type="button" className={linkClasses} disabled={!notice} onClick={() => setOpen(true)}>
-        Read the privacy notice
+        Đọc thông báo quyền riêng tư
       </button>
       {notice && (
-        <Dialog open={open} onOpenChange={setOpen} title="Privacy notice" description={`Version ${notice.version}`} footer={<Button onClick={() => setOpen(false)}>Close</Button>}>
+        <Dialog open={open} onOpenChange={setOpen} title="Thông báo quyền riêng tư" description={`Phiên bản ${notice.version}`} footer={<Button onClick={() => setOpen(false)}>Đóng</Button>}>
           <p className="text-sm whitespace-pre-line">{notice.content}</p>
         </Dialog>
       )}

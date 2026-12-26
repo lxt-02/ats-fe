@@ -22,14 +22,14 @@ export function planMove(from: Stage, to: Stage, isHiringManager: boolean): Plan
   if (from === 'HM_INTERVIEW' && (to === 'OFFERED' || to === 'REJECTED')) {
     return isHiringManager
       ? { action: { type: to === 'OFFERED' ? 'approve' : 'decline' } }
-      : { blocked: 'After the HM interview only the hiring manager can approve or reject the candidate.' }
+      : { blocked: 'Sau phỏng vấn với trưởng bộ phận, chỉ trưởng bộ phận được duyệt hoặc loại ứng viên.' }
   }
-  if (isHiringManager) return { blocked: 'Only the recruiter moves candidates at this stage.' }
+  if (isHiringManager) return { blocked: 'Ở bước này chỉ nhân viên tuyển dụng được chuyển ứng viên.' }
 
   if (to === 'TRANSFERRED') {
     return from === 'NEW' || from === 'CV_SCREENING'
       ? { action: { type: 'transfer' } }
-      : { blocked: 'Transfer is only allowed during the CV Screening stage (Round 1).' }
+      : { blocked: 'Chỉ chuyển sang tin khác được khi ứng viên đang ở bước Sàng lọc CV.' }
   }
   if (to === 'REJECTED') {
     return from === 'CV_SCREENING' || from === 'TECHNICAL_INTERVIEW'
@@ -37,17 +37,17 @@ export function planMove(from: Stage, to: Stage, isHiringManager: boolean): Plan
       : {
           blocked:
             from === 'OFFERED'
-              ? 'To reject this candidate, withdraw the offer on the application page.'
-              : 'A candidate can be rejected during CV screening, the technical interview or the HM interview.',
+              ? 'Muốn loại ứng viên này, hãy thu hồi thư mời ở trang đơn ứng tuyển.'
+              : 'Chỉ loại được ứng viên ở bước sàng lọc CV, phỏng vấn kỹ thuật hoặc phỏng vấn trưởng bộ phận.',
         }
   }
   if (to === 'OFFER_DECLINED') {
-    return from === 'OFFERED' ? { action: { type: 'move', to } } : { blocked: 'This candidate has no offer yet.' }
+    return from === 'OFFERED' ? { action: { type: 'move', to } } : { blocked: 'Ứng viên này chưa có thư mời nhận việc.' }
   }
   const step = PATH.indexOf(from)
-  if (step === -1 || from === 'HIRED') return { blocked: `${STAGES[from]} candidates cannot be moved on the board.` }
+  if (step === -1 || from === 'HIRED') return { blocked: `Không thể kéo ứng viên đang ở "${STAGES[from]}" trên bảng.` }
   if (PATH.indexOf(to) !== step + 1) {
-    return { blocked: `Candidates must progress one stage at a time. Next stage: ${STAGES[PATH[step + 1]]}.` }
+    return { blocked: `Ứng viên phải đi qua từng bước. Bước kế tiếp: ${STAGES[PATH[step + 1]]}.` }
   }
   if (to === 'TECHNICAL_INTERVIEW') return { action: { type: 'schedule', round: 'TECHNICAL' } }
   if (to === 'HM_INTERVIEW') return { action: { type: 'schedule', round: 'HIRING_MANAGER' } }

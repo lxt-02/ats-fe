@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useUser } from '@/features/directory/api'
 import { errorMessage } from '@/lib/api'
-import { formatDate, formatSalary, humanize } from '@/lib/format'
+import { formatDate, formatSalary } from '@/lib/format'
+import { humanize } from '@/lib/labels'
 import { useSessionUser } from '@/lib/session'
 import { useJob, useJobAction } from './api'
 import { DeleteJobDialog, PublishDialog, RejectJobDialog } from './job-dialogs'
@@ -19,10 +20,10 @@ export function JobDetailPage() {
   if (error && !job) {
     return (
       <div className="grid justify-items-center gap-3 py-24 text-center">
-        <h1 className="text-lg font-semibold">This job could not be opened</h1>
+        <h1 className="text-lg font-semibold">Không mở được tin tuyển dụng này</h1>
         <p className="text-sm text-muted-foreground">{errorMessage(error)}</p>
         <Button asChild variant="outline">
-          <Link to="/jobs">Back to jobs</Link>
+          <Link to="/jobs">Về danh sách tin</Link>
         </Button>
       </div>
     )
@@ -39,7 +40,7 @@ function JobDetail({ job }: { job: Job }) {
     <div className="grid grid-cols-1 gap-6">
       <header className="grid gap-3">
         <Link to="/jobs" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="size-4" /> Back to jobs
+          <ArrowLeft className="size-4" /> Về danh sách tin
         </Link>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="grid gap-2">
@@ -52,13 +53,13 @@ function JobDetail({ job }: { job: Job }) {
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline">
               <Link to={`/pipeline?jobId=${job.id}`}>
-                <Columns3 /> Pipeline
+                <Columns3 /> Xem quy trình
               </Link>
             </Button>
             {canMatch && (
               <Button asChild variant="outline">
                 <Link to={`/jobs/${job.id}/matching`}>
-                  <Sparkles /> Matching
+                  <Sparkles /> Độ phù hợp
                 </Link>
               </Button>
             )}
@@ -67,7 +68,7 @@ function JobDetail({ job }: { job: Job }) {
         </div>
         {job.rejectionReason && (
           <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
-            <strong className="font-semibold">Rejected by the hiring manager:</strong> {job.rejectionReason}
+            <strong className="font-semibold">Trưởng bộ phận từ chối:</strong> {job.rejectionReason}
           </p>
         )}
       </header>
@@ -75,27 +76,27 @@ function JobDetail({ job }: { job: Job }) {
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <section className="grid grid-cols-1 gap-6 rounded-xl border bg-card p-6 shadow-xs">
           <div className="grid gap-3">
-            <h2 className="font-semibold">Job description</h2>
-            {job.description ? <RichTextView html={job.description} /> : <p className="text-sm text-muted-foreground">No description yet.</p>}
+            <h2 className="font-semibold">Mô tả công việc</h2>
+            {job.description ? <RichTextView html={job.description} /> : <p className="text-sm text-muted-foreground">Chưa có mô tả.</p>}
           </div>
-          <SkillList title="Required skills" skills={job.skills.filter((skill) => skill.level === 'REQUIRED')} />
-          <SkillList title="Preferred skills" skills={job.skills.filter((skill) => skill.level === 'PREFERRED')} />
+          <SkillList title="Kỹ năng bắt buộc" skills={job.skills.filter((skill) => skill.level === 'REQUIRED')} />
+          <SkillList title="Kỹ năng ưu tiên" skills={job.skills.filter((skill) => skill.level === 'PREFERRED')} />
         </section>
         <dl className="grid gap-4 rounded-xl border bg-card p-6 text-sm shadow-xs">
-          <Fact label="Hired">
-            {job.hiredCount} of {job.positionsCount}
-            {job.reservedCount > 0 && ` · ${job.reservedCount} held by sent offers`}
+          <Fact label="Đã tuyển">
+            {job.hiredCount} trên {job.positionsCount}
+            {job.reservedCount > 0 && ` · ${job.reservedCount} chỗ đang giữ cho thư mời đã gửi`}
           </Fact>
-          <Fact label="Applications">{job.applicationCount}</Fact>
-          <Fact label="Employment type">{job.employmentType ? humanize(job.employmentType) : '—'}</Fact>
-          <Fact label="Location">{job.location ?? '—'}</Fact>
-          <Fact label="Minimum experience">{job.minExperienceYears ? `${job.minExperienceYears} years` : 'Not specified'}</Fact>
-          <Fact label="Salary">{formatSalary(job) ?? 'Not specified'}</Fact>
-          <Fact label="Priority">{humanize(job.priority)}</Fact>
-          <Fact label="Application deadline">{formatDate(job.deadline)}</Fact>
-          <Fact label="Posted">{formatDate(job.publishedAt)}</Fact>
-          <Fact label="Hiring manager">{manager.data?.fullName ?? '—'}</Fact>
-          <Fact label="Recruiter">{recruiter.data?.fullName ?? '—'}</Fact>
+          <Fact label="Số đơn">{job.applicationCount}</Fact>
+          <Fact label="Hình thức làm việc">{job.employmentType ? humanize(job.employmentType) : '—'}</Fact>
+          <Fact label="Địa điểm">{job.location ?? '—'}</Fact>
+          <Fact label="Kinh nghiệm tối thiểu">{job.minExperienceYears ? `${job.minExperienceYears} năm` : 'Không yêu cầu'}</Fact>
+          <Fact label="Mức lương">{formatSalary(job) ?? 'Chưa ghi'}</Fact>
+          <Fact label="Mức ưu tiên">{humanize(job.priority)}</Fact>
+          <Fact label="Hạn nộp đơn">{formatDate(job.deadline)}</Fact>
+          <Fact label="Ngày đăng">{formatDate(job.publishedAt)}</Fact>
+          <Fact label="Trưởng bộ phận">{manager.data?.fullName ?? '—'}</Fact>
+          <Fact label="Nhân viên tuyển dụng">{recruiter.data?.fullName ?? '—'}</Fact>
         </dl>
       </div>
     </div>
@@ -115,7 +116,7 @@ function SkillList({ title, skills }: { title: string; skills: Job['skills'] }) 
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted-foreground">No skills yet.</p>
+        <p className="text-sm text-muted-foreground">Chưa có kỹ năng nào.</p>
       )}
     </div>
   )
@@ -152,9 +153,9 @@ function JobActions({ job }: { job: Job }) {
     return (
       <div className="flex gap-2">
         <Button variant="outline" className="text-destructive" onClick={() => setDialog('reject')}>
-          Reject
+          Từ chối
         </Button>
-        {button('approve', 'Approve', 'Requisition approved.', 'success')}
+        {button('approve', 'Duyệt', 'Đã duyệt tin tuyển dụng.', 'success')}
         {dialog === 'reject' && <RejectJobDialog jobId={job.id} onClose={close} />}
       </div>
     )
@@ -164,23 +165,23 @@ function JobActions({ job }: { job: Job }) {
     <div className="flex flex-wrap gap-2">
       {job.status === 'DRAFT' && job.applicationCount === 0 && (
         <Button variant="ghost" className="text-destructive" onClick={() => setDialog('delete')}>
-          Delete
+          Xóa
         </Button>
       )}
-      {job.status === 'PUBLISHED' && button('unpublish', 'Unpublish', 'Job removed from the Career Site.')}
-      {job.status === 'PUBLISHED' && button('close', 'Close job', 'Job closed.')}
-      {job.status === 'CLOSED' && button('reopen', 'Reopen', 'Job reopened as a draft.', 'default')}
+      {job.status === 'PUBLISHED' && button('unpublish', 'Gỡ tin', 'Đã gỡ tin khỏi trang tuyển dụng.')}
+      {job.status === 'PUBLISHED' && button('close', 'Đóng tin', 'Đã đóng tin tuyển dụng.')}
+      {job.status === 'CLOSED' && button('reopen', 'Mở lại', 'Đã mở lại tin thành bản nháp.', 'default')}
       {job.status !== 'CLOSED' && (
         <Button asChild variant="outline">
           <Link to={`/jobs/${job.id}/edit`}>
-            <Pencil /> Edit
+            <Pencil /> Sửa
           </Link>
         </Button>
       )}
-      {job.status === 'DRAFT' && !job.readyToPublish && button('submit', 'Submit', 'Job submitted.', 'default')}
+      {job.status === 'DRAFT' && !job.readyToPublish && button('submit', 'Gửi duyệt', 'Đã gửi tin đi duyệt.', 'default')}
       {job.status === 'DRAFT' && job.readyToPublish && (
         <Button variant="success" onClick={() => setDialog('publish')}>
-          Publish
+          Đăng tin
         </Button>
       )}
       {dialog === 'publish' && <PublishDialog jobId={job.id} onClose={close} />}

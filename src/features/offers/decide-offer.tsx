@@ -24,16 +24,16 @@ export function DecideOffer({ offer, token, onDecided }: DecideOfferProps) {
   return (
     <>
       <Button size="sm" variant="success" onClick={() => setDialog('APPROVE')}>
-        Approve offer
+        Duyệt thư mời
       </Button>
       <Button size="sm" variant="outline" className="text-destructive" onClick={() => setDialog('REJECT')}>
-        Reject offer
+        Từ chối thư mời
       </Button>
       {dialog && (
         <FormDialog
-          title={`${rejecting ? 'Reject' : 'Approve'} the offer for ${offer.candidateName ?? 'this candidate'}?`}
-          description={rejecting ? 'The offer goes back to the recruiter as a draft.' : undefined}
-          submitLabel={rejecting ? 'Reject' : 'Approve'}
+          title={`${rejecting ? 'Từ chối' : 'Duyệt'} thư mời cho ${offer.candidateName ?? 'ứng viên này'}?`}
+          description={rejecting ? 'Thư mời trở lại thành bản nháp của nhân viên tuyển dụng.' : undefined}
+          submitLabel={rejecting ? 'Từ chối' : 'Duyệt'}
           destructive={rejecting}
           disabled={rejecting && !comment.trim()}
           pending={decide.isPending}
@@ -44,7 +44,7 @@ export function DecideOffer({ offer, token, onDecided }: DecideOfferProps) {
               { id: offer.id, token, decision: dialog, comment: comment.trim() || undefined },
               {
                 onSuccess: () => {
-                  toast.success(rejecting ? 'Offer rejected.' : 'Offer approved.')
+                  toast.success(rejecting ? 'Đã từ chối thư mời.' : 'Đã duyệt thư mời.')
                   close()
                   onDecided?.()
                 },
@@ -52,7 +52,7 @@ export function DecideOffer({ offer, token, onDecided }: DecideOfferProps) {
             )
           }
         >
-          <NoteField label={rejecting ? 'Reason' : 'Comment'} required={rejecting} value={comment} onChange={setComment} />
+          <NoteField label={rejecting ? 'Lý do' : 'Nhận xét'} required={rejecting} value={comment} onChange={setComment} />
         </FormDialog>
       )}
     </>

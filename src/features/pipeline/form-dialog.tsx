@@ -29,7 +29,7 @@ export function FormDialog({ title, description, submitLabel, destructive, disab
       footer={
         <>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            Hủy
           </Button>
           <Button variant={destructive ? 'destructive' : 'default'} loading={pending} disabled={disabled} onClick={onSubmit}>
             {submitLabel}

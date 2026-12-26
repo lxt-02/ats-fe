@@ -15,7 +15,7 @@ export function BookingPage() {
   const token = useParams().token!
   const { data: booking, error } = useBooking(token)
   if (booking) return <BookingView booking={booking} token={token} />
-  if (error) return <ErrorState title="This invitation could not be opened" error={error} />
+  if (error) return <ErrorState title="Không mở được lời mời này" error={error} />
   return <Skeleton className="mx-auto my-10 h-96 max-w-2xl" />
 }
 
@@ -37,9 +37,9 @@ function BookingView({ booking, token }: { booking: Booking; token: string }) {
   return (
     <div className="mx-auto grid max-w-2xl grid-cols-1 gap-6 px-4 py-10 sm:px-6">
       <header className="grid gap-1">
-        <h1 className="text-[28px] font-bold tracking-tight text-balance">{interview ? 'Your interview' : 'Choose your interview time'}</h1>
+        <h1 className="text-[28px] font-bold tracking-tight text-balance">{interview ? 'Lịch phỏng vấn của bạn' : 'Chọn giờ phỏng vấn'}</h1>
         <p className="text-muted-foreground">
-          {ROUNDS[booking.round]} interview for {booking.jobTitle}
+          {ROUNDS[booking.round]} · phỏng vấn cho vị trí {booking.jobTitle}
         </p>
       </header>
       {interview && (
@@ -47,32 +47,32 @@ function BookingView({ booking, token }: { booking: Booking; token: string }) {
           <CalendarCheck className="size-6 shrink-0 text-success" />
           <div className="grid min-w-0 gap-1">
             <p className="font-medium">
-              {formatDateTime(interview.startsAt)}–{formatTime(interview.endsAt)} (GMT+7)
+              {formatDateTime(interview.startsAt)}–{formatTime(interview.endsAt)} (giờ Việt Nam)
             </p>
-            <p className="text-sm text-muted-foreground">With {interview.interviewerName}</p>
+            <p className="text-sm text-muted-foreground">Người phỏng vấn: {interview.interviewerName}</p>
             {interview.location && <p className="text-sm break-words">{interview.location}</p>}
             {booking.canReschedule && !changing && (
               <Button variant="outline" size="sm" className="mt-2 justify-self-start" onClick={() => setChanging(true)}>
-                Choose another time
+                Chọn giờ khác
               </Button>
             )}
-            {!booking.canReschedule && <p className="text-sm text-muted-foreground">To change it, please contact the recruiter.</p>}
+            {!booking.canReschedule && <p className="text-sm text-muted-foreground">Muốn đổi giờ, vui lòng liên hệ nhân viên tuyển dụng.</p>}
           </div>
         </section>
       )}
       {none.isSuccess ? (
         <p role="status" className="rounded-xl border bg-card p-6">
-          Thank you. We told the recruiter that none of these times work for you, and they will contact you.
+          Cảm ơn bạn. Chúng tôi đã báo cho nhân viên tuyển dụng rằng không có giờ nào phù hợp, họ sẽ liên hệ với bạn.
         </p>
       ) : (
         choosing && (
           <section className="grid gap-5 rounded-xl border bg-card p-6 shadow-xs">
             <p className="text-sm text-muted-foreground">
-              All times are Vietnam time (GMT+7).
-              {interview && ' You can change the time once.'}
-              {!interview && booking.validUntil && ` Please choose by ${formatDateTime(booking.validUntil)}.`}
+              Mọi giờ đều là giờ Việt Nam.
+              {interview && ' Bạn được đổi giờ một lần.'}
+              {!interview && booking.validUntil && ` Hãy chọn trước ${formatDateTime(booking.validUntil)}.`}
             </p>
-            {booking.slots.length === 0 && <p>There are no free times at the moment.</p>}
+            {booking.slots.length === 0 && <p>Hiện không còn giờ trống.</p>}
             {[...days].map(([day, slots]) => (
               <div key={day} className="grid gap-2">
                 <h2 className="text-sm font-semibold">{formatDate(day)}</h2>
@@ -87,7 +87,7 @@ function BookingView({ booking, token }: { booking: Booking; token: string }) {
             ))}
             {!interview && (
               <Button variant="ghost" className="justify-self-start" loading={none.isPending} onClick={() => none.mutate(undefined, { onError: toastError })}>
-                None of these times work
+                Không có giờ nào phù hợp
               </Button>
             )}
           </section>
@@ -95,15 +95,15 @@ function BookingView({ booking, token }: { booking: Booking; token: string }) {
       )}
       {slot && (
         <FormDialog
-          title={`${interview ? 'Move your interview to' : 'Book'} ${formatDateTime(slot.startsAt)}?`}
-          submitLabel="Confirm"
+          title={`${interview ? 'Chuyển lịch phỏng vấn sang' : 'Đặt lịch'} ${formatDateTime(slot.startsAt)}?`}
+          submitLabel="Xác nhận"
           pending={book.isPending}
           error={book.error}
           onClose={close}
           onSubmit={() =>
             book.mutate(slot.id, {
               onSuccess: () => {
-                toast.success('Your interview is booked.')
+                toast.success('Đã đặt lịch phỏng vấn.')
                 setChanging(false)
                 close()
               },
