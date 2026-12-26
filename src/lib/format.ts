@@ -49,6 +49,14 @@ export function formatDateTime(value: string): string {
   return dateTimeFormat.format(new Date(value))
 }
 
+const timeFormat = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: BUSINESS_TIME_ZONE })
+
+/** HH:mm in Vietnam */
+export const formatTime = (value: string) => timeFormat.format(new Date(value))
+
+/** The day in Vietnam as YYYY-MM-DD */
+export const toBusinessDate = (instant: string) => businessToday(new Date(instant))
+
 /** Value of a datetime-local control, read and written as Vietnam time (UTC+7, no daylight saving). */
 export const toLocalInput = (instant: string) =>
   new Date(Date.parse(instant) + 7 * 60 * 60 * 1000).toISOString().slice(0, 16)

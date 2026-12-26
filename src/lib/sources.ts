@@ -11,7 +11,10 @@ export const SOURCES = [
   { value: 'OTHER', label: 'Other' },
 ]
 
+/** The reports write the same source as "Company Website". */
+export const sourceCode = (source: string) => source.trim().toUpperCase().replace(/\s+/g, '_')
+
 export function sourceLabel(source: string | null): string {
   if (!source) return '—'
-  return SOURCES.find((item) => item.value === source)?.label ?? humanize(source)
+  return SOURCES.find((item) => item.value === sourceCode(source))?.label ?? humanize(source)
 }

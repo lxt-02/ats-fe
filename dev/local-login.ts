@@ -69,7 +69,7 @@ export function localLogin(options: Options): Plugin {
     return (url.includes('/internal/') ? answer : answer.data) as T
   }
 
-  /** Technical interviews need an Interview Notes template, which only admins can add and the portal has no screen for yet. */
+  /** Technical interviews need an Interview Notes template, so that they can be tried without adding one first. */
   async function prepareTemplate(headers: Record<string, string>) {
     const url = `${options.core}/api/v1/interview-templates`
     if ((await call<unknown[]>(`${url}?active=true`, headers)).length > 0) return
@@ -105,9 +105,17 @@ export function localLogin(options: Options): Plugin {
       if (!user) return { status: 400, message: 'Unknown role' }
       return { status: 200, data: { user, tokens: tokens(user.id, user.role), newUser: false } }
     }
-    if (path === '/local/offer-link') {
-      const email = await call<{ linkToken: string }>(`${options.core}/internal/offers/${Number(body.offerId)}/candidate-email`, { 'X-Internal-Token': internalToken }, {})
+    if (path === '/local/email-link') {
+      const id = Number(body.id)
+      const source = body.kind === 'booking' ? `interview-invitations/${id}/email` : `offers/${id}/candidate-email`
+      const email = await call<{ linkToken: string }>(`${options.core}/internal/${source}`, { 'X-Internal-Token': internalToken }, {})
       return { status: 200, data: email.linkToken }
+    }
+    // A candidate who registered here has real tokens, so identity-service answers.
+    if (!body.refreshToken?.startsWith(PREFIX)) {
+      const response = await fetch(`${options.identity}/api/v1${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      const { data, message } = (await response.json().catch(() => ({}))) as { data?: unknown; message?: string }
+      return { status: response.status === 204 ? 200 : response.status, data, message }
     }
     if (path === '/auth/logout') return { status: 200 }
     const [, id, role] = /^local:(\d+):([A-Z_]+)$/.exec(body.refreshToken) ?? []
@@ -120,7 +128,7 @@ export function localLogin(options: Options): Plugin {
     configureServer(server) {
       server.middlewares.use('/api/v1', (request, response, next) => {
         const path = request.url?.split('?')[0] ?? ''
-        if (request.method !== 'POST' || !/^\/(local\/(login|offer-link)|auth\/(refresh|logout))$/.test(path)) return next()
+        if (request.method !== 'POST' || !/^\/(local\/(login|email-link)|auth\/(refresh|logout))$/.test(path)) return next()
         void readJson(request)
           .then((body) => answer(path, body))
           .catch((error: Error) => ({ status: 503, message: error.message, data: undefined }))

@@ -70,7 +70,7 @@ function ApplyForm({ job }: { job: CareerJob }) {
     } catch (error) {
       if (error instanceof ApiError) {
         if (error.rule === 'APPLICATION_R1') return setError('email', { message: error.message }, { shouldFocus: true })
-        if (error.rule?.startsWith('CV_')) return setError('cv', { message: error.message })
+        if (error.rule?.startsWith('CV_') || error.rule === 'FILE_R1') return setError('cv', { message: error.message })
         if (error.rule === 'PRIVACY_R2') {
           // A new version was published while the form was open: it has to be read and agreed to again.
           await notice.refetch()

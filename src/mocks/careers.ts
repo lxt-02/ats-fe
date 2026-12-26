@@ -1,10 +1,13 @@
-import { http, type HttpHandler } from 'msw'
+import { http, HttpResponse, type HttpHandler } from 'msw'
 import type { Job } from '@/features/jobs/types'
 import { API, fail, ok, page } from './identity'
 import { departments, jobs } from './jobs'
 import { addApplication, addCandidate, applications, candidates, newId, now } from './recruiting-data'
 
 /** In-memory stand-in for the public Career Site endpoints. */
+
+let alertConfirmed = false
+export const resetAlerts = () => void (alertConfirmed = false)
 
 const published = () => jobs.filter((job) => job.status === 'PUBLISHED')
 const plainText = (html: string | null) =>
@@ -72,5 +75,15 @@ export const careerHandlers: HttpHandler[] = [
     const candidate = known ?? addCandidate(id, text('fullName')!, email, text('phone'), text('source') ?? 'COMPANY_WEBSITE', [], cv.name, cv.size)
     const { code } = addApplication(id, jobId, candidate.id, 'NEW', text('source'), { coverLetter: text('coverLetter'), referralCode: text('referralCode'), appliedAt: now() })
     return ok({ applicationId: id, applicationCode: code }, undefined, 201)
+  }),
+  http.post(`${API}/public/job-alerts`, () => ok(null, 'Please check your email and confirm that you want these messages.', 202)),
+  http.get(`${API}/public/job-alerts/:token`, () => ok({ email: 'candidate@example.com', keyword: 'engineer', departmentName: 'Engineering', location: null, active: alertConfirmed })),
+  http.post(`${API}/public/job-alerts/:token/confirm`, () => {
+    alertConfirmed = true
+    return ok(null)
+  }),
+  http.delete(`${API}/public/job-alerts/:token`, () => {
+    alertConfirmed = false
+    return new HttpResponse(null, { status: 204 })
   }),
 ]

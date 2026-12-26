@@ -4,7 +4,7 @@ import { API, currentUser, fail, ok, users } from './identity'
 import { daysFromNow, findJob, putJob } from './jobs'
 import { applications, candidates, moveTo, newId, now } from './recruiting-data'
 
-/** In-memory stand-in for the offer module of core-service. The candidate's link token is the offer id. */
+/** In-memory stand-in for the offer module of core-service. The token of an email link is the offer id. */
 
 let offers: Offer[] = []
 export function resetOffers() {
@@ -79,6 +79,15 @@ const publicView = (offer: Offer): PublicOffer => ({
 const byId = (id: unknown) => offers.find((offer) => offer.id === Number(id))
 const missing = () => fail(404, 'Offer not found')
 
+async function decide(offer: Offer | undefined, request: Request) {
+  if (!offer) return missing()
+  const { decision, comment } = (await request.json()) as { decision: string; comment?: string }
+  const step = offer.approvals.find((item) => !item.decidedAt)!
+  Object.assign(step, { decision: decision === 'APPROVE' ? 'APPROVED' : 'REJECTED', comment: comment ?? null, decidedAt: now() })
+  if (decision !== 'APPROVE') return ok(setStatus(offer, 'DRAFT'))
+  return ok(offer.approvals.some((item) => !item.decidedAt) ? offer : setStatus(offer, 'APPROVED'))
+}
+
 export const offerHandlers: HttpHandler[] = [
   http.get(`${API}/applications/:id/offers`, ({ params }) => ok(newestFirst(Number(params.id)))),
   http.get(`${API}/applications/:id/offers/form`, ({ params }) => {
@@ -95,15 +104,8 @@ export const offerHandlers: HttpHandler[] = [
     const offer = byId(params.id)
     return offer ? ok(Object.assign(offer, terms((await request.json()) as OfferTerms), { version: offer.version + 1 })) : missing()
   }),
-  http.post(`${API}/offers/:id/decision`, async ({ params, request }) => {
-    const offer = byId(params.id)
-    if (!offer) return missing()
-    const { decision, comment } = (await request.json()) as { decision: string; comment?: string }
-    const step = offer.approvals.find((item) => !item.decidedAt)!
-    Object.assign(step, { decision: decision === 'APPROVE' ? 'APPROVED' : 'REJECTED', comment: comment ?? null, decidedAt: now() })
-    if (decision !== 'APPROVE') return ok(setStatus(offer, 'DRAFT'))
-    return ok(offer.approvals.some((item) => !item.decidedAt) ? offer : setStatus(offer, 'APPROVED'))
-  }),
+  http.post(`${API}/offers/:id/decision`, ({ params, request }) => decide(byId(params.id), request)),
+  http.post(`${API}/public/offer-approvals/:token`, ({ params, request }) => decide(byId(params.token), request)),
   http.post(`${API}/offers/:id/:action`, async ({ params, request }) => {
     const offer = byId(params.id)
     if (!offer) return missing()
@@ -139,6 +141,10 @@ export const offerHandlers: HttpHandler[] = [
         return ok(setStatus(offer, 'WITHDRAWN', { closeReason: reason ?? null }))
       }
     }
+  }),
+  http.get(`${API}/public/offer-approvals/:token`, ({ params }) => {
+    const offer = byId(params.token)
+    return offer?.status === 'PENDING_APPROVAL' ? ok(offer) : refuse('OFFER_R5', 'This offer is no longer available. Please contact the recruiter for details.')
   }),
   http.get(`${API}/public/offers/:token`, ({ params }) => {
     const offer = byId(params.token)

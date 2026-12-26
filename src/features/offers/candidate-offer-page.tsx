@@ -59,7 +59,7 @@ function OfferView({ offer, token }: { offer: PublicOffer; token: string }) {
       {dialog && (
         <FormDialog
           title={accepting ? 'Accept this offer?' : 'Decline this offer?'}
-          description="Your answer is final."
+          description={accepting ? `You are about to accept the offer for ${offer.jobTitle}. This cannot be undone online.` : 'Your answer is final.'}
           submitLabel={accepting ? 'Accept offer' : 'Decline offer'}
           destructive={!accepting}
           pending={answer.isPending}

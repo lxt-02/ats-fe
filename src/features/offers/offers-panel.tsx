@@ -5,11 +5,12 @@ import { Button } from '@/components/ui/button'
 import { CheckboxField } from '@/components/ui/checkbox-field'
 import { Panel } from '@/components/ui/panel'
 import { Skeleton } from '@/components/ui/skeleton'
+import { openLocalEmailLink } from '@/features/auth/local-email-link'
 import { FormDialog, NoteField } from '@/features/pipeline/form-dialog'
 import type { ApplicationDetail } from '@/features/pipeline/types'
 import { ApiError, errorMessage } from '@/lib/api'
 import { useSessionUser } from '@/lib/session'
-import { createLocalOfferLink, useOfferAction, useOffers, useWithdrawOffer, type Offer } from './api'
+import { useOfferAction, useOffers, useWithdrawOffer, type Offer } from './api'
 import { DecideOffer } from './decide-offer'
 import { waitsForManager } from './labels'
 import { OfferFacts, OfferStatusBadge } from './offer-details'
@@ -79,18 +80,6 @@ function RecruiterActions({ offer, newest, onEdit }: { offer: Offer; newest: boo
       { id: offer.id, action: name },
       { onSuccess: ({ message }) => toast.success(name === 'submit' && message ? message : done), onError: (error) => toast.error(errorMessage(error)) },
     )
-  const openCandidatePage = async () => {
-    // Opened before the request, while the browser still counts it as the answer to the click.
-    const tab = window.open('', '_blank')
-    try {
-      const url = `/offers/${await createLocalOfferLink(offer.id)}`
-      if (tab) tab.location.href = url
-      else window.location.assign(url)
-    } catch (error) {
-      tab?.close()
-      toast.error(errorMessage(error))
-    }
-  }
 
   const { status } = offer
   const revisable = newest && ['APPROVED', 'SENT', 'EXPIRED', 'WITHDRAWN', 'DECLINED'].includes(status)
@@ -112,7 +101,7 @@ function RecruiterActions({ offer, newest, onEdit }: { offer: Offer; newest: boo
         </Button>
       )}
       {status === 'SENT' && import.meta.env.VITE_LOCAL_LOGIN && (
-        <Button size="sm" variant="outline" onClick={() => void openCandidatePage()}>
+        <Button size="sm" variant="outline" onClick={() => void openLocalEmailLink('offer', offer.id)}>
           <ExternalLink /> Open candidate's page (local test)
         </Button>
       )}

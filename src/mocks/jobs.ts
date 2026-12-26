@@ -122,8 +122,6 @@ function perform(job: Job, action: JobAction, reason?: string): Job | { rule: st
 }
 
 export const jobHandlers: HttpHandler[] = [
-  http.get(`${API}/departments`, () => ok(departments)),
-  http.get(`${API}/skills`, () => ok(skills)),
   http.get(`${API}/jobs`, ({ request }) => {
     const query = new URL(request.url).searchParams
     const keyword = (query.get('keyword') ?? '').toLowerCase()

@@ -125,9 +125,15 @@ export const useWithdrawOffer = () =>
   )
 
 export const useDecideOffer = () =>
-  usePipelineMutation(({ id, ...body }: { id: number; decision: 'APPROVE' | 'REJECT'; comment?: string }) =>
-    request<Offer>(`/offers/${id}/decision`, { method: 'POST', body }),
+  usePipelineMutation(({ id, token, ...body }: { id: number; token?: string; decision: 'APPROVE' | 'REJECT'; comment?: string }) =>
+    token
+      ? request<unknown>(`/public/offer-approvals/${token}`, { method: 'POST', body, anonymous: true })
+      : request<unknown>(`/offers/${id}/decision`, { method: 'POST', body }),
   )
+
+export function useOfferToApprove(token: string) {
+  return useQuery({ queryKey: ['offer-approval', token], queryFn: () => request<Offer>(`/public/offer-approvals/${token}`, { anonymous: true }), retry: false })
+}
 
 export function usePublicOffer(token: string) {
   return useQuery({ queryKey: ['public-offer', token], queryFn: () => request<PublicOffer>(`/public/offers/${token}`, { anonymous: true }), retry: false })
@@ -140,7 +146,3 @@ export function useAnswerOffer(token: string) {
     onSuccess: (offer) => client.setQueryData(['public-offer', token], offer),
   })
 }
-
-/** dev:local only: the link the candidate would get by email. Every call makes a new one. */
-export const createLocalOfferLink = (offerId: number) =>
-  request<string>('/local/offer-link', { method: 'POST', body: { offerId: String(offerId) }, anonymous: true })

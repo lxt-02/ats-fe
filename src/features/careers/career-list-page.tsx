@@ -8,6 +8,7 @@ import { Select } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EmptyState, ErrorState } from '@/components/ui/state'
 import { formatRelative, humanize } from '@/lib/format'
+import { JobAlertForm } from './job-alert-form'
 import { useCareerFilters, useCareerJobs, type CareerJobItem } from './api'
 
 const ALL = 'all'
@@ -148,6 +149,12 @@ export function CareerListPage() {
             Load more positions
           </Button>
         )}
+        <JobAlertForm
+          keyword={search.keyword}
+          departmentId={search.departmentId}
+          departmentName={filters.data?.departments.find((item) => String(item.id) === search.departmentId)?.name ?? null}
+          location={search.location}
+        />
       </section>
     </>
   )

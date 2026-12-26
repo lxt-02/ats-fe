@@ -4,8 +4,15 @@ import { Button } from '@/components/ui/button'
 import { FormDialog, NoteField } from '@/features/pipeline/form-dialog'
 import { useDecideOffer, type Offer } from './api'
 
-/** UC-03.8: only shown to the hiring manager whose turn it is. */
-export function DecideOffer({ offer }: { offer: Offer }) {
+interface DecideOfferProps {
+  offer: Offer
+  /** From an email link: decides without signing in. */
+  token?: string
+  onDecided?: () => void
+}
+
+/** UC-03.8: only shown to the approver whose turn it is. */
+export function DecideOffer({ offer, token, onDecided }: DecideOfferProps) {
   const [dialog, setDialog] = useState<'APPROVE' | 'REJECT' | null>(null)
   const [comment, setComment] = useState('')
   const decide = useDecideOffer()
@@ -34,11 +41,12 @@ export function DecideOffer({ offer }: { offer: Offer }) {
           onClose={close}
           onSubmit={() =>
             decide.mutate(
-              { id: offer.id, decision: dialog, comment: comment.trim() || undefined },
+              { id: offer.id, token, decision: dialog, comment: comment.trim() || undefined },
               {
                 onSuccess: () => {
                   toast.success(rejecting ? 'Offer rejected.' : 'Offer approved.')
                   close()
+                  onDecided?.()
                 },
               },
             )

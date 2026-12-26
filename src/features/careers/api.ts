@@ -1,6 +1,6 @@
-import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { EmploymentType } from '@/features/jobs/types'
-import { request, type Page } from '@/lib/api'
+import { request, requestWithMessage, type Page } from '@/lib/api'
 
 interface Department {
   id: number
@@ -74,3 +74,44 @@ export function useApply(jobId: number) {
       request<{ applicationCode: string }>(`/public/jobs/${jobId}/applications`, { method: 'POST', body: form, anonymous: true }),
   })
 }
+
+/* Emails about new jobs */
+
+export interface JobAlert {
+  email: string
+  keyword: string | null
+  departmentName: string | null
+  location: string | null
+  /** False until the address is confirmed */
+  active: boolean
+}
+
+export function useCreateJobAlert() {
+  return useMutation({
+    mutationFn: (body: { email: string; keyword: string | null; departmentId: number | null; location: string | null }) =>
+      requestWithMessage<void>('/public/job-alerts', { method: 'POST', body, anonymous: true }),
+  })
+}
+
+export function useJobAlert(token: string) {
+  return useQuery({
+    queryKey: ['job-alert', token],
+    queryFn: () => request<JobAlert>(`/public/job-alerts/${encodeURIComponent(token)}`, { anonymous: true }),
+  })
+}
+
+export function useConfirmJobAlert(token: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: () => request<void>(`/public/job-alerts/${encodeURIComponent(token)}/confirm`, { method: 'POST', anonymous: true }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['job-alert', token] }),
+  })
+}
+
+export function useStopJobAlert(token: string) {
+  return useMutation({ mutationFn: () => request<void>(`/public/job-alerts/${encodeURIComponent(token)}`, { method: 'DELETE', anonymous: true }) })
+}
+
+/** "engineer, Engineering, Hanoi", or null for every new job */
+export const describeAlert = ({ keyword, departmentName, location }: Pick<JobAlert, 'keyword' | 'departmentName' | 'location'>) =>
+  [keyword && `“${keyword}”`, departmentName, location].filter(Boolean).join(', ') || null

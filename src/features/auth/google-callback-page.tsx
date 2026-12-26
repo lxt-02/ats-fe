@@ -2,27 +2,27 @@ import { LoaderCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
-import { errorMessage } from '@/lib/api'
-import { completeGoogleSignIn } from './api'
+import { ApiError, errorMessage } from '@/lib/api'
+import { completeSignIn, returnPath, type Provider } from './api'
 
-export function GoogleCallbackPage() {
+export function CallbackPage({ provider }: { provider: Provider }) {
   const { search } = useLocation()
   const navigate = useNavigate()
-  const [error, setError] = useState<string>()
+  const [error, setError] = useState<unknown>()
 
   useEffect(() => {
-    completeGoogleSignIn(search).then(
-      () => navigate('/', { replace: true }),
-      (cause: unknown) => setError(errorMessage(cause)),
+    completeSignIn(provider, search).then(
+      () => navigate(returnPath(provider), { replace: true }),
+      setError,
     )
-  }, [search, navigate])
+  }, [provider, search, navigate])
 
   return (
     <main className="grid min-h-dvh place-items-center p-6 text-center">
       {error ? (
         <div className="grid justify-items-center gap-4">
-          <h1 className="text-xl font-semibold">Sign-in failed</h1>
-          <p className="text-sm text-muted-foreground">{error}</p>
+          <h1 className="text-xl font-semibold">{error instanceof ApiError && error.status === 403 ? 'Access Denied' : 'Sign-in failed'}</h1>
+          <p className="text-sm text-muted-foreground">{errorMessage(error)}</p>
           <Button asChild>
             <Link to="/login">Back to sign in</Link>
           </Button>

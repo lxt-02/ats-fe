@@ -74,6 +74,10 @@ export const pipelineHandlers: HttpHandler[] = [
     })
     return ok({ jobId: job.id, jobTitle: job.title, total: mine.length, columns })
   }),
+  http.get(`${API}/applications`, ({ request }) => {
+    const query = new URL(request.url).searchParams
+    return ok(page(applications.filter((item) => item.jobId === Number(query.get('jobId'))).map(detail), Number(query.get('page') ?? 1), Number(query.get('size') ?? 20)))
+  }),
   http.get(`${API}/applications/:id`, ({ params }) => {
     const application = findApplication(params.id)
     return application ? ok(detail(application)) : notFound()
@@ -129,13 +133,7 @@ export const pipelineHandlers: HttpHandler[] = [
     return ok(note, undefined, 201)
   }),
 
-  http.get(`${API}/interview-templates`, () => ok([{ id: 1, name: 'Technical interview notes' }])),
-  http.get(`${API}/interview-templates/:id/file`, () => new HttpResponse('Sample file')),
   http.get(`${API}/interviews/:id/notes/file`, () => new HttpResponse('Sample file')),
-  http.get(`${API}/interviews`, ({ request }) => {
-    const applicationId = Number(new URL(request.url).searchParams.get('applicationId'))
-    return ok(page(interviews.filter((item) => item.applicationId === applicationId)))
-  }),
   http.post(`${API}/interviews`, async ({ request }) => {
     const body = (await request.json()) as ScheduleRequest
     const { applicationId, scheduledAt } = body.candidates[0]

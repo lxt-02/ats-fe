@@ -1,4 +1,4 @@
-import { ArrowLeft, Download, User } from 'lucide-react'
+import { ArrowLeft, Download, Eye, User } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { Avatar } from '@/components/ui/avatar'
@@ -8,10 +8,12 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { ErrorState } from '@/components/ui/state'
 import { useUser } from '@/features/directory/api'
 import { formatDate, formatDateTime } from '@/lib/format'
+import { viewCv } from '@/lib/cv-file'
 import { saveFile } from '@/lib/save-file'
 import { useSessionUser } from '@/lib/session'
 import { sourceLabel } from '@/lib/sources'
 import { cn } from '@/lib/utils'
+import { EmailsPanel } from '@/features/emails/emails-panel'
 import { OffersPanel } from '@/features/offers/offers-panel'
 import { useApplication, useInterviews } from './api'
 import { InterviewsPanel } from './interviews-panel'
@@ -60,9 +62,14 @@ function ApplicationView({ application }: { application: ApplicationDetail }) {
             </Link>
           </Button>
           {application.cvId !== null && (
-            <Button variant="outline" onClick={() => saveFile(`/candidates/${application.candidateId}/cvs/${application.cvId}/file`, 'cv')}>
-              <Download /> Download CV
-            </Button>
+            <>
+              <Button variant="outline" onClick={() => viewCv(application.candidateId, application.cvId!)}>
+                <Eye /> View CV
+              </Button>
+              <Button variant="outline" onClick={() => saveFile(`/candidates/${application.candidateId}/cvs/${application.cvId}/file`, 'cv')}>
+                <Download /> Download CV
+              </Button>
+            </>
           )}
         </div>
       </header>
@@ -102,6 +109,7 @@ function ApplicationView({ application }: { application: ApplicationDetail }) {
           <InterviewsPanel interviews={interviews.data} error={interviews.error} canManage={canManage} />
           <OffersPanel application={application} />
           <NotesPanel application={application} />
+          <EmailsPanel application={application} canShare={canManage} />
         </div>
         <Panel title="Pipeline timeline">
           <Timeline transitions={application.transitions} />

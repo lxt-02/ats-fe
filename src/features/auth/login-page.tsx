@@ -1,19 +1,23 @@
 import { useMutation } from '@tanstack/react-query'
-import { Navigate, useLocation } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { errorMessage } from '@/lib/api'
 import { humanize } from '@/lib/format'
-import { useSessionUser, type Role } from '@/lib/session'
-import { signInAs, startGoogleSignIn } from './api'
+import { useSessionExpired, useSessionUser, type Role } from '@/lib/session'
+import { signInAs, startCorporateSignIn, startSignIn, useCorporateSignIns, type CorporateProvider } from './api'
+import { GoogleMark } from './google-mark'
 
 const { VITE_USE_MOCKS, VITE_LOCAL_LOGIN } = import.meta.env
+const PROVIDERS: Record<CorporateProvider, string> = { KEYCLOAK: 'Keycloak', AZURE_AD: 'Microsoft', GOOGLE: 'Google' }
 const DEMO_ROLES: Role[] = ['RECRUITER', 'HIRING_MANAGER', 'ADMIN']
 
 export function LoginPage() {
   const user = useSessionUser()
   const location = useLocation()
+  const from = (location.state as { from?: string } | null)?.from
+  const expired = useSessionExpired()
   const demo = useMutation({ mutationFn: signInAs })
-  if (user) return <Navigate to={(location.state as { from?: string } | null)?.from ?? '/'} replace />
+  if (user) return <Navigate to={from ?? '/'} replace />
 
   return (
     <main className="grid min-h-dvh lg:grid-cols-2">
@@ -31,9 +35,14 @@ export function LoginPage() {
           </div>
           <div className="grid gap-1.5">
             <h1 className="text-2xl font-semibold">Sign in</h1>
-            <p className="text-sm text-muted-foreground">Use your company Google account.</p>
+            <p className="text-sm text-muted-foreground">Use your company account.</p>
           </div>
-          {VITE_USE_MOCKS || VITE_LOCAL_LOGIN ? (
+          {expired && (
+            <p role="status" className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              Your session has ended. Please sign in again.
+            </p>
+          )}
+          {(VITE_USE_MOCKS || VITE_LOCAL_LOGIN) && (
             <div className="grid gap-2">
               <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
                 {VITE_USE_MOCKS ? 'Demo mode: sample data, no backend. Choose a role.' : 'Local test: real backend on this machine. Choose a role.'}
@@ -45,15 +54,42 @@ export function LoginPage() {
               ))}
               {demo.error && <p className="text-sm text-destructive">{errorMessage(demo.error)}</p>}
             </div>
-          ) : (
-            <Button variant="outline" onClick={startGoogleSignIn}>
-              <GoogleMark />
-              Continue with Google
-            </Button>
           )}
+          <CorporateSignIn returnTo={from} fallback={!VITE_USE_MOCKS && !VITE_LOCAL_LOGIN} />
+          <p className="text-sm text-muted-foreground">
+            Applied for a job?{' '}
+            <Link to="/sign-in" className="text-primary hover:underline">
+              Candidates sign in here
+            </Link>
+          </p>
         </div>
       </section>
     </main>
+  )
+}
+
+/** `fallback` offers Google while no provider is set up, so that the first administrator can sign in and add one. */
+function CorporateSignIn({ returnTo, fallback }: { returnTo?: string; fallback: boolean }) {
+  const { data: options = [], isPending } = useCorporateSignIns()
+  if (isPending) return null
+  if (options.length === 0) {
+    return (
+      fallback && (
+        <Button variant="outline" onClick={() => startSignIn('google')}>
+          <GoogleMark />
+          Continue with Google
+        </Button>
+      )
+    )
+  }
+  return (
+    <div className="grid gap-2">
+      {options.map(({ id, provider }) => (
+        <Button key={id} onClick={() => startCorporateSignIn(id, returnTo)}>
+          Login with Corporate ID{options.length > 1 && ` (${PROVIDERS[provider]})`}
+        </Button>
+      ))}
+    </div>
   )
 }
 
@@ -63,16 +99,5 @@ function Logo() {
       <img src="/favicon.svg" alt="" className="size-9 rounded-lg ring-1 ring-white/30" />
       ATS
     </div>
-  )
-}
-
-function GoogleMark() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <path fill="#4285F4" d="M23.500 12.270c0-.79-.07-1.540-.2-2.270H12v4.510h6.470a5.530 5.530 0 0 1-2.400 3.580v3h3.860c2.260-2.090 3.570-5.170 3.570-8.820Z" />
-      <path fill="#34A853" d="M12 24c3.240 0 5.950-1.080 7.930-2.910l-3.860-3c-1.080.72-2.450 1.160-4.070 1.160-3.130 0-5.780-2.110-6.730-4.960H1.290v3.090A12 12 0 0 0 12 24Z" />
-      <path fill="#FBBC05" d="M5.270 14.290a7.200 7.200 0 0 1 0-4.580V6.620H1.290a12 12 0 0 0 0 10.760l3.980-3.090Z" />
-      <path fill="#EA4335" d="M12 4.750c1.770 0 3.350.61 4.600 1.800l3.420-3.420A11.970 11.970 0 0 0 1.290 6.620l3.980 3.090C6.220 6.860 8.870 4.750 12 4.750Z" />
-    </svg>
   )
 }

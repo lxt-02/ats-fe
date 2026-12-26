@@ -18,6 +18,9 @@ export interface AuthTokens {
 interface StoredSession {
   user: SessionUser
   refreshToken: string
+  startedAt?: number
+  /** Time of the last sign-in or refresh, in any tab */
+  renewedAt?: number
 }
 
 /**
@@ -28,6 +31,7 @@ const STORAGE_KEY = 'ats.session'
 const listeners = new Set<() => void>()
 
 let accessToken: string | null = null
+let expired = false
 let session: StoredSession | null = readStorage()
 
 function readStorage(): StoredSession | null {
@@ -61,20 +65,35 @@ window.addEventListener('storage', (event) => {
 export const sessionStore = {
   getAccessToken: () => accessToken,
   /** Read from storage, not memory: another tab may have rotated the token. */
+  isStaff: () => !!session && session.user.role !== 'CANDIDATE',
+  getStartedAt: () => session?.startedAt ?? 0,
+  getRenewedAt: () => session?.renewedAt ?? 0,
   getRefreshToken: () => readStorage()?.refreshToken ?? null,
   start(user: SessionUser, tokens: AuthTokens) {
     accessToken = tokens.accessToken
+    expired = false
     const { id, fullName, email, role } = user
-    store({ user: { id, fullName, email, role }, refreshToken: tokens.refreshToken })
+    store({ user: { id, fullName, email, role }, refreshToken: tokens.refreshToken, startedAt: Date.now(), renewedAt: Date.now() })
   },
   renew(tokens: AuthTokens) {
     accessToken = tokens.accessToken
-    if (session) store({ ...session, refreshToken: tokens.refreshToken })
+    if (session) store({ ...session, refreshToken: tokens.refreshToken, renewedAt: Date.now() })
   },
   clear() {
     accessToken = null
+    expired = false
     store(null)
   },
+  /** The session ended without the user asking for it. */
+  expire() {
+    accessToken = null
+    expired = true
+    store(null)
+  },
+}
+
+export function useSessionExpired(): boolean {
+  return useSyncExternalStore(subscribe, () => expired)
 }
 
 function subscribe(listener: () => void) {
