@@ -15,7 +15,8 @@ export const users = [
 export let currentUser = users[1]
 
 export function actAs(role: Role) {
-  currentUser = users.find((user) => user.role === role)!
+  // Candidates only reach endpoints that do not look at the staff user.
+  currentUser = users.find((user) => user.role === role) ?? users[1]
 }
 
 export const ok = <T,>(data: T, message?: string, status = 200) => HttpResponse.json({ result: 'OK', code: status, message, data }, { status })
@@ -30,19 +31,19 @@ export const page = <T,>(items: T[], number = 1, size = 100) => ({
 const tokens = () => ({ tokenType: 'Bearer', accessToken: 'mock-access', expiresInSeconds: 900, refreshToken: `mock:${currentUser.role}`, refreshExpiresInSeconds: 604800 })
 
 export const identityHandlers: HttpHandler[] = [
-  http.post(`${API}/mock/login`, async ({ request }) => {
+  http.post(`${API}/local/login`, async ({ request }) => {
     const { role } = (await request.json()) as { role: Role }
     actAs(role)
     return ok({ user: currentUser, tokens: tokens(), newUser: false })
   }),
   http.post(`${API}/auth/refresh`, async ({ request }) => {
     const { refreshToken } = (await request.json()) as { refreshToken: string }
+    if (refreshToken === 'mock:CANDIDATE') return ok({ ...tokens(), refreshToken })
     const user = users.find((item) => refreshToken === `mock:${item.role}`)
     if (!user) return fail(401, 'Refresh token is invalid or expired')
     actAs(user.role)
     return ok(tokens())
   }),
   http.post(`${API}/auth/logout`, () => new HttpResponse(null, { status: 204 })),
-  http.get(`${API}/users`, ({ request }) => ok(page(users.filter((user) => user.role === new URL(request.url).searchParams.get('role'))))),
   http.get(`${API}/users/:id`, ({ params }) => ok(users.find((user) => user.id === Number(params.id)))),
 ]

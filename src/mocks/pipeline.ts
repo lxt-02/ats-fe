@@ -3,7 +3,8 @@ import { planMove } from '@/features/pipeline/moves'
 import { STAGES, type ApplicationDetail, type Interview, type Note, type ScheduleRequest, type Stage } from '@/features/pipeline/types'
 import { API, currentUser, fail, ok, page, users } from './identity'
 import { departments, findJob, putJob } from './jobs'
-import { addApplication, applications, candidates, interviews, newId, now, type StoredApplication } from './recruiting-data'
+import { answerSentOffer } from './offers'
+import { addApplication, applications, candidates, interviews, moveTo, newId, now, type StoredApplication } from './recruiting-data'
 
 /** In-memory stand-in for the pipeline and interview modules of core-service, with their main rules. */
 
@@ -49,14 +50,6 @@ function detail(application: StoredApplication): ApplicationDetail {
   }
 }
 
-function moveTo(application: StoredApplication, to: Stage, note: string | null = null) {
-  application.transitions = [
-    ...application.transitions,
-    { fromStatus: application.status, toStatus: to, note, movedBy: String(currentUser.id), movedAt: now() },
-  ]
-  application.status = to
-}
-
 export const pipelineHandlers: HttpHandler[] = [
   http.get(`${API}/pipeline/board`, ({ request }) => {
     const job = findJob(new URL(request.url).searchParams.get('jobId'))
@@ -81,6 +74,10 @@ export const pipelineHandlers: HttpHandler[] = [
     })
     return ok({ jobId: job.id, jobTitle: job.title, total: mine.length, columns })
   }),
+  http.get(`${API}/applications`, ({ request }) => {
+    const query = new URL(request.url).searchParams
+    return ok(page(applications.filter((item) => item.jobId === Number(query.get('jobId'))).map(detail), Number(query.get('page') ?? 1), Number(query.get('size') ?? 20)))
+  }),
   http.get(`${API}/applications/:id`, ({ params }) => {
     const application = findApplication(params.id)
     return application ? ok(detail(application)) : notFound()
@@ -95,9 +92,11 @@ export const pipelineHandlers: HttpHandler[] = [
     if (toStatus === 'HIRED') {
       const job = findJob(application.jobId)!
       if (job.hiredCount >= job.positionsCount) return refuse('JOB_R9', `All ${job.positionsCount} openings of this job are filled.`)
+      if (!answerSentOffer(application.id, true)) return refuse('OFFER_R10', 'There is no sent and valid offer to accept. Only Offer Declined can be recorded.')
       const hiredCount = job.hiredCount + 1
-      putJob(job, { hiredCount, ...(hiredCount === job.positionsCount && { status: 'CLOSED', closedAt: now() }) })
+      putJob(findJob(job.id)!, { hiredCount, ...(hiredCount === job.positionsCount && { status: 'CLOSED', closedAt: now() }) })
     }
+    if (toStatus === 'OFFER_DECLINED') answerSentOffer(application.id, false)
     moveTo(application, toStatus, note)
     return ok(detail(application))
   }),
@@ -134,13 +133,7 @@ export const pipelineHandlers: HttpHandler[] = [
     return ok(note, undefined, 201)
   }),
 
-  http.get(`${API}/interview-templates`, () => ok([{ id: 1, name: 'Technical interview notes' }])),
-  http.get(`${API}/interview-templates/:id/file`, () => new HttpResponse('Sample file')),
   http.get(`${API}/interviews/:id/notes/file`, () => new HttpResponse('Sample file')),
-  http.get(`${API}/interviews`, ({ request }) => {
-    const applicationId = Number(new URL(request.url).searchParams.get('applicationId'))
-    return ok(page(interviews.filter((item) => item.applicationId === applicationId)))
-  }),
   http.post(`${API}/interviews`, async ({ request }) => {
     const body = (await request.json()) as ScheduleRequest
     const { applicationId, scheduledAt } = body.candidates[0]

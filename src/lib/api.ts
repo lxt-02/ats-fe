@@ -106,13 +106,13 @@ async function parse<T>(response: Response): Promise<{ data: T; message?: string
 let refreshing: Promise<string | null> | null = null
 
 /** Refresh tokens work once, so only one refresh may run at a time: in this tab and across tabs. */
-function refreshAccessToken(): Promise<string | null> {
+export function refreshAccessToken(): Promise<string | null> {
   refreshing ??= withCrossTabLock(async () => {
     const refreshToken = sessionStore.getRefreshToken()
     if (!refreshToken) return null
     const response = await send('/auth/refresh', { method: 'POST', body: { refreshToken } }, null)
     if (response.status === 400 || response.status === 401) {
-      sessionStore.clear()
+      sessionStore.expire()
       return null
     }
     const { data } = await parse<AuthTokens>(response)
@@ -148,8 +148,8 @@ export async function request<T>(path: string, options?: RequestOptions): Promis
 }
 
 /** Saves a file of the backend under the name it was uploaded with. */
-export async function download(path: string, fallbackName: string) {
-  const response = await authorized(path, {})
+export async function download(path: string, fallbackName: string, options: Pick<RequestOptions, 'method' | 'anonymous'> = {}) {
+  const response = await (options.anonymous ? send(path, options, null) : authorized(path, options))
   if (!response.ok) await parse(response)
   const name = /filename\*=UTF-8''([^;]+)/i.exec(response.headers.get('Content-Disposition') ?? '')?.[1]
   const url = URL.createObjectURL(await response.blob())

@@ -1,4 +1,4 @@
-import { ArrowLeft, Download, Pencil, RefreshCw, TriangleAlert } from 'lucide-react'
+import { ArrowLeft, Download, Eye, Pencil, RefreshCw, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { toast } from 'sonner'
@@ -12,6 +12,7 @@ import { ErrorState } from '@/components/ui/state'
 import { StageBadge } from '@/features/pipeline/stage-badge'
 import { errorMessage } from '@/lib/api'
 import { formatDate, formatSize } from '@/lib/format'
+import { viewCv } from '@/lib/cv-file'
 import { saveFile } from '@/lib/save-file'
 import { useSessionUser } from '@/lib/session'
 import { sourceLabel } from '@/lib/sources'
@@ -133,6 +134,9 @@ function CvRow({ cv, candidateId, canManage }: { cv: Cv; candidateId: number; ca
         </div>
         <ParseBadge status={cv.parseStatus} />
         <div className="flex gap-2">
+          <Button variant="outline" size="icon" aria-label={`View ${cv.fileName}`} title="View the CV" onClick={() => viewCv(candidateId, cv.id)}>
+            <Eye />
+          </Button>
           <Button variant="outline" size="icon" aria-label={`Download ${cv.fileName}`} onClick={() => saveFile(`/candidates/${candidateId}/cvs/${cv.id}/file`, cv.fileName)}>
             <Download />
           </Button>

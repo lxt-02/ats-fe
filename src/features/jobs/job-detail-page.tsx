@@ -1,4 +1,4 @@
-import { ArrowLeft, Columns3, Pencil } from 'lucide-react'
+import { ArrowLeft, Columns3, Pencil, Sparkles } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
@@ -34,6 +34,7 @@ export function JobDetailPage() {
 function JobDetail({ job }: { job: Job }) {
   const manager = useUser(job.hiringManagerId)
   const recruiter = useUser(job.recruiterId)
+  const canMatch = useSessionUser()?.role !== 'HIRING_MANAGER'
   return (
     <div className="grid grid-cols-1 gap-6">
       <header className="grid gap-3">
@@ -54,6 +55,13 @@ function JobDetail({ job }: { job: Job }) {
                 <Columns3 /> Pipeline
               </Link>
             </Button>
+            {canMatch && (
+              <Button asChild variant="outline">
+                <Link to={`/jobs/${job.id}/matching`}>
+                  <Sparkles /> Matching
+                </Link>
+              </Button>
+            )}
             <JobActions job={job} />
           </div>
         </div>
@@ -70,28 +78,18 @@ function JobDetail({ job }: { job: Job }) {
             <h2 className="font-semibold">Job description</h2>
             {job.description ? <RichTextView html={job.description} /> : <p className="text-sm text-muted-foreground">No description yet.</p>}
           </div>
-          <div className="grid gap-3">
-            <h2 className="font-semibold">Required skills</h2>
-            {job.skills.length > 0 ? (
-              <ul className="flex flex-wrap gap-1.5">
-                {job.skills.map((skill) => (
-                  <li key={skill.id} className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
-                    {skill.name}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-muted-foreground">No skills yet.</p>
-            )}
-          </div>
+          <SkillList title="Required skills" skills={job.skills.filter((skill) => skill.level === 'REQUIRED')} />
+          <SkillList title="Preferred skills" skills={job.skills.filter((skill) => skill.level === 'PREFERRED')} />
         </section>
         <dl className="grid gap-4 rounded-xl border bg-card p-6 text-sm shadow-xs">
           <Fact label="Hired">
             {job.hiredCount} of {job.positionsCount}
+            {job.reservedCount > 0 && ` · ${job.reservedCount} held by sent offers`}
           </Fact>
           <Fact label="Applications">{job.applicationCount}</Fact>
           <Fact label="Employment type">{job.employmentType ? humanize(job.employmentType) : '—'}</Fact>
           <Fact label="Location">{job.location ?? '—'}</Fact>
+          <Fact label="Minimum experience">{job.minExperienceYears ? `${job.minExperienceYears} years` : 'Not specified'}</Fact>
           <Fact label="Salary">{formatSalary(job) ?? 'Not specified'}</Fact>
           <Fact label="Priority">{humanize(job.priority)}</Fact>
           <Fact label="Application deadline">{formatDate(job.deadline)}</Fact>
@@ -100,6 +98,25 @@ function JobDetail({ job }: { job: Job }) {
           <Fact label="Recruiter">{recruiter.data?.fullName ?? '—'}</Fact>
         </dl>
       </div>
+    </div>
+  )
+}
+
+function SkillList({ title, skills }: { title: string; skills: Job['skills'] }) {
+  return (
+    <div className="grid gap-3">
+      <h2 className="font-semibold">{title}</h2>
+      {skills.length > 0 ? (
+        <ul className="flex flex-wrap gap-1.5">
+          {skills.map((skill) => (
+            <li key={skill.id} className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
+              {skill.name}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-muted-foreground">No skills yet.</p>
+      )}
     </div>
   )
 }

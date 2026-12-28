@@ -3,6 +3,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
+import { localLogin } from './dev/local-login.ts'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'ATS_')
@@ -21,7 +22,12 @@ export default defineConfig(({ mode }) => {
       }
 
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [
+      react(),
+      tailwindcss(),
+      mode === 'dev-login' &&
+        localLogin({ identity, core, jwtSecret: env.ATS_JWT_SECRET, jwtIssuer: env.ATS_JWT_ISSUER, internalToken: env.ATS_INTERNAL_TOKEN }),
+    ],
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
     // Port 3000: the links in the backend's emails point there (ATS_PORTAL_URL).
     server: { port: 3000, strictPort: true, proxy },

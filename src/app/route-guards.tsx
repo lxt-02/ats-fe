@@ -2,9 +2,10 @@ import { Link, Navigate, Outlet } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { useSessionUser } from '@/lib/session'
 
-/** Visitors land on the Career Site, signed-in staff in the portal. */
+/** Visitors land on the Career Site, candidates at their applications, staff in the portal. */
 export function Home() {
-  return <Navigate to={useSessionUser() ? '/jobs' : '/careers'} replace />
+  const user = useSessionUser()
+  return <Navigate to={!user ? '/careers' : user.role === 'CANDIDATE' ? '/my-applications' : '/jobs'} replace />
 }
 
 /** Editing jobs and browsing the candidate database is for recruiters and admins, not hiring managers. */

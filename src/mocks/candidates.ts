@@ -67,5 +67,7 @@ export const candidateHandlers: HttpHandler[] = [
     return ok(profile(candidate))
   }),
   http.post(`${API}/candidates/:id/cvs/:cvId/parse`, ({ params }) => ok(findCandidate(params.id)?.cvs[0])),
+  // A new tab does not reach the mock server.
+  http.post(`${API}/candidates/:id/cvs/:cvId/link`, () => ok({ url: URL.createObjectURL(new Blob(['Sample CV'], { type: 'text/plain' })), expiresAt: now() })),
   http.get(`${API}/candidates/:id/cvs/:cvId/file`, () => new HttpResponse('Sample file')),
 ]
